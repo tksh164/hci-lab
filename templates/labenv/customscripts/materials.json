@@ -377,9 +377,9 @@
             },
             "updates": [
                 // OS
-                "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/a4ec9457-0566-401c-84b1-db1754bac58b/public/windows11.0-kb5136489-x64_258bf1c4013bd40f3f019fb11e41b5acc403614f.msu",
+                "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/14a355fc-81e3-421e-8c24-4a900824512a/public/windows11.0-kb5143580-x64_bb20f6fca5282bdfa7e60318a930a73da82e53e8.msu",
                 // .NET Framework
-                "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/160d2d32-f1f8-42d8-8c04-db9b7c3cdb71/public/windows11.0-kb5127690-x64-ndp481_2799c97224d973d4b106f7b02cf27a493c38ed95.msu"
+                "https://catalog.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/940be41d-b818-4d89-8567-4d27a94b54c4/public/windows11.0-kb5137282-x64-ndp481_bbcebf76a7279994641423104869a95bfff81be6.msu"
             ]
         },
         "ws2022": {
