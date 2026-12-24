@@ -32,7 +32,7 @@ param dataDiskSize int
 
 @description('''The number of data disks on the lab host virtual machine.''')
 @minValue(8)
-@maxValue(32)
+@maxValue(64)
 param dataDiskCount int
 
 @description('''By specifying True, you confirm you have an eligible Windows Server license with Software Assurance or Windows Server subscription to apply this Azure Hybrid Benefit. You can read more about compliance here: http://go.microsoft.com/fwlink/?LinkId=859786''')
