@@ -104,31 +104,6 @@ resource res_virtualMachine 'Microsoft.Compute/virtualMachines@2025-11-01' = {
     hardwareProfile: {
       vmSize: vmSize
     }
-    osProfile: {
-      computerName: 'labenv'
-      adminUsername: adminUserName
-      adminPassword: adminPassword
-      windowsConfiguration: {
-        provisionVMAgent: true
-        enableAutomaticUpdates: true
-        patchSettings: {
-          enableHotpatching: true
-          patchMode: 'AutomaticByPlatform'
-          automaticByPlatformSettings: {
-            rebootSetting: 'Never'
-          }
-          assessmentMode: 'ImageDefault'
-        }
-      }
-    }
-    licenseType: hasEligibleWindowsServerLicense ? 'Windows_Server' : 'None'
-    networkProfile: {
-      networkInterfaces: [
-        {
-          id: res_networkInterface.id
-        }
-      ]
-    }
     storageProfile: {
       osDisk: {
         name: '${vmName}-osdisk'
@@ -159,11 +134,44 @@ resource res_virtualMachine 'Microsoft.Compute/virtualMachines@2025-11-01' = {
         }
       ]
     }
+    networkProfile: {
+      networkInterfaces: [
+        {
+          id: res_networkInterface.id
+        }
+      ]
+    }
+    osProfile: {
+      computerName: 'labenv'
+      adminUsername: adminUserName
+      adminPassword: adminPassword
+      windowsConfiguration: {
+        provisionVMAgent: true
+        enableAutomaticUpdates: true
+        patchSettings: {
+          enableHotpatching: true
+          patchMode: 'AutomaticByPlatform'
+          automaticByPlatformSettings: {
+            rebootSetting: 'Never'
+          }
+          assessmentMode: 'ImageDefault'
+        }
+      }
+    }
+    securityProfile: {
+      securityType: 'TrustedLaunch'
+      uefiSettings: {
+        secureBootEnabled: true
+        vTpmEnabled: true
+      }
+      encryptionAtHost: true
+    }
     diagnosticsProfile: {
       bootDiagnostics: {
         enabled: true
       }
     }
+    licenseType: hasEligibleWindowsServerLicense ? 'Windows_Server' : 'None'
     userData: base64EncodedLabConfig
   }
   identity: {

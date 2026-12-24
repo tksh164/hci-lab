@@ -75,30 +75,65 @@ type supportedDataDiskCount = int
 type supportedNodeMachineCount = int
 
 // Required VM size capabilities:
+// - 4+ vCPUs
+// - 32+ GB RAM
+// - No temp storage
 // - Generation 2 VM support
 // - Premium storage support
 // - Accelerated networking support
 // - Nested virtualization support
-// - 32+ GB RAM
-// - No temp storage
+// - Trusted Launch support
+// - Encryption as host supported
 @export()
 type supportedVmSize =
+  | Esv7Series
   | Esv6Series
   | Esv5Series
   | Ebsv5Series
+  | Easv7Series
   | Easv6Series
   | Easv5Series
+  | Dsv7Series
   | Dsv6Series
   | Dsv5Series
-  | Dasv6Series
-  | Dasv5Series
+  | Dsv4Series
+  | Dlsv7Series
   | Dlsv6Series
   | Dlsv5Series
-  | Dsv4Series
+  | Dasv7Series
+  | Dasv6Series
+  | Dasv5Series
+  | Dalsv7Series
+  | Dalsv6Series
   | Fasv6Series
   | Falsv6Series
-  | Fsv2Series
   | FXSeries
+
+// Esv7 series
+type Esv7Series =
+  | 'Standard_E4s_v7'
+  | 'Standard_E8s_v7'
+  | 'Standard_E16s_v7'
+  | 'Standard_E20s_v7'
+  | 'Standard_E32s_v7'
+  | 'Standard_E48s_v7'
+  | 'Standard_E64s_v7'
+  | 'Standard_E96s_v7'
+  // | 'Standard_E128s_v7'
+  // | 'Standard_E192s_v7'
+
+// Edsv7 series
+//type Edsv7Series =
+  // | 'Standard_E4ds_v7'
+  // | 'Standard_E8ds_v7'
+  // | 'Standard_E16ds_v7'
+  // | 'Standard_E20ds_v7'
+  // | 'Standard_E32ds_v7'
+  // | 'Standard_E48ds_v7'
+  // | 'Standard_E64ds_v7'
+  // | 'Standard_E96ds_v7'
+  // | 'Standard_E128ds_v7'
+  // | 'Standard_E192ds_v7'
 
 // Esv6 series
 type Esv6Series =
@@ -166,6 +201,15 @@ type Ebsv5Series =
   // | 'Standard_E48bds_v5'
   // | 'Standard_E64bds_v5'
 
+// Easv7 series
+type Easv7Series =
+  | 'Standard_E16as_v7'
+  | 'Standard_E20as_v7'
+  | 'Standard_E32as_v7'
+  | 'Standard_E48as_v7'
+  | 'Standard_E64as_v7'
+  | 'Standard_E96as_v7'
+
 // Easv6 series
 type Easv6Series =
   | 'Standard_E16as_v6'
@@ -201,6 +245,15 @@ type Easv5Series =
   // | 'Standard_E48ads_v5'
   // | 'Standard_E64ads_v5'
   // | 'Standard_E96ads_v5'
+
+// Dsv7 series
+type Dsv7Series =
+  | 'Standard_D8s_v7'
+  | 'Standard_D16s_v7'
+  | 'Standard_D32s_v7'
+  | 'Standard_D48s_v7'
+  | 'Standard_D64s_v7'
+  | 'Standard_D96s_v7'
 
 // Dsv6 series
 type Dsv6Series =
@@ -238,6 +291,13 @@ type Dsv5Series =
   // | 'Standard_D64ds_v5'
   // | 'Standard_D96ds_v5'
 
+// Dasv7 series
+type Dasv7Series =
+  | 'Standard_D32as_v7'
+  | 'Standard_D48as_v7'
+  | 'Standard_D64as_v7'
+  | 'Standard_D96as_v7'
+
 // Dasv6 series
 type Dasv6Series =
   | 'Standard_D32as_v6'
@@ -265,6 +325,14 @@ type Dasv5Series =
   // | 'Standard_D48ads_v5'
   // | 'Standard_D64ads_v5'
   // | 'Standard_D96ads_v5'
+
+// Dlsv7 series
+type Dlsv7Series =
+  | 'Standard_D16ls_v7'
+  | 'Standard_D32ls_v7'
+  | 'Standard_D48ls_v7'
+  | 'Standard_D64ls_v7'
+  | 'Standard_D96ls_v7'
 
 // Dlsv6 series
 type Dlsv6Series =
@@ -298,6 +366,24 @@ type Dlsv5Series =
   // | 'Standard_D64lds_v5'
   // | 'Standard_D96lds_v5'
 
+// Dalsv7 series
+type Dalsv7Series =
+  | 'Standard_D16als_v7'
+  | 'Standard_D32als_v7'
+  | 'Standard_D48als_v7'
+  | 'Standard_D64als_v7'
+  | 'Standard_D96als_v7'
+  | 'Standard_D128als_v7'
+  | 'Standard_D160als_v7'
+
+// Dalsv6 series
+type Dalsv6Series =
+  | 'Standard_D16als_v6'
+  | 'Standard_D32als_v6'
+  | 'Standard_D48als_v6'
+  | 'Standard_D64als_v6'
+  | 'Standard_D96als_v6'
+
 // Dsv4 series
 type Dsv4Series =
   | 'Standard_D8s_v4'
@@ -328,14 +414,6 @@ type Falsv6Series =
   | 'Standard_F32als_v6'
   | 'Standard_F48als_v6'
   | 'Standard_F64als_v6'
-
-// Fsv2 series
-type Fsv2Series =
-  | 'Standard_F16s_v2'
-  | 'Standard_F32s_v2'
-  | 'Standard_F48s_v2'
-  | 'Standard_F64s_v2'
-  | 'Standard_F72s_v2'
 
 // FX series
 type FXSeries =

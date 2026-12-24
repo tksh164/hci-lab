@@ -5,11 +5,43 @@
   "metadata": {
     "_generator": {
       "name": "bicep",
-      "version": "0.48.1.52935",
-      "templateHash": "13333304270571662366"
+      "version": "0.50.24.23643",
+      "templateHash": "12518415205728532166"
     }
   },
   "definitions": {
+    "_1.Dalsv6Series": {
+      "type": "string",
+      "allowedValues": [
+        "Standard_D16als_v6",
+        "Standard_D32als_v6",
+        "Standard_D48als_v6",
+        "Standard_D64als_v6",
+        "Standard_D96als_v6"
+      ],
+      "metadata": {
+        "__bicep_imported_from!": {
+          "sourceTemplate": "types.bicep"
+        }
+      }
+    },
+    "_1.Dalsv7Series": {
+      "type": "string",
+      "allowedValues": [
+        "Standard_D128als_v7",
+        "Standard_D160als_v7",
+        "Standard_D16als_v7",
+        "Standard_D32als_v7",
+        "Standard_D48als_v7",
+        "Standard_D64als_v7",
+        "Standard_D96als_v7"
+      ],
+      "metadata": {
+        "__bicep_imported_from!": {
+          "sourceTemplate": "types.bicep"
+        }
+      }
+    },
     "_1.Dasv5Series": {
       "type": "string",
       "allowedValues": [
@@ -31,6 +63,20 @@
         "Standard_D48as_v6",
         "Standard_D64as_v6",
         "Standard_D96as_v6"
+      ],
+      "metadata": {
+        "__bicep_imported_from!": {
+          "sourceTemplate": "types.bicep"
+        }
+      }
+    },
+    "_1.Dasv7Series": {
+      "type": "string",
+      "allowedValues": [
+        "Standard_D32as_v7",
+        "Standard_D48as_v7",
+        "Standard_D64as_v7",
+        "Standard_D96as_v7"
       ],
       "metadata": {
         "__bicep_imported_from!": {
@@ -61,6 +107,21 @@
         "Standard_D48ls_v6",
         "Standard_D64ls_v6",
         "Standard_D96ls_v6"
+      ],
+      "metadata": {
+        "__bicep_imported_from!": {
+          "sourceTemplate": "types.bicep"
+        }
+      }
+    },
+    "_1.Dlsv7Series": {
+      "type": "string",
+      "allowedValues": [
+        "Standard_D16ls_v7",
+        "Standard_D32ls_v7",
+        "Standard_D48ls_v7",
+        "Standard_D64ls_v7",
+        "Standard_D96ls_v7"
       ],
       "metadata": {
         "__bicep_imported_from!": {
@@ -125,6 +186,22 @@
         }
       }
     },
+    "_1.Dsv7Series": {
+      "type": "string",
+      "allowedValues": [
+        "Standard_D16s_v7",
+        "Standard_D32s_v7",
+        "Standard_D48s_v7",
+        "Standard_D64s_v7",
+        "Standard_D8s_v7",
+        "Standard_D96s_v7"
+      ],
+      "metadata": {
+        "__bicep_imported_from!": {
+          "sourceTemplate": "types.bicep"
+        }
+      }
+    },
     "_1.Easv5Series": {
       "type": "string",
       "allowedValues": [
@@ -150,6 +227,22 @@
         "Standard_E48as_v6",
         "Standard_E64as_v6",
         "Standard_E96as_v6"
+      ],
+      "metadata": {
+        "__bicep_imported_from!": {
+          "sourceTemplate": "types.bicep"
+        }
+      }
+    },
+    "_1.Easv7Series": {
+      "type": "string",
+      "allowedValues": [
+        "Standard_E16as_v7",
+        "Standard_E20as_v7",
+        "Standard_E32as_v7",
+        "Standard_E48as_v7",
+        "Standard_E64as_v7",
+        "Standard_E96as_v7"
       ],
       "metadata": {
         "__bicep_imported_from!": {
@@ -209,6 +302,24 @@
         }
       }
     },
+    "_1.Esv7Series": {
+      "type": "string",
+      "allowedValues": [
+        "Standard_E16s_v7",
+        "Standard_E20s_v7",
+        "Standard_E32s_v7",
+        "Standard_E48s_v7",
+        "Standard_E4s_v7",
+        "Standard_E64s_v7",
+        "Standard_E8s_v7",
+        "Standard_E96s_v7"
+      ],
+      "metadata": {
+        "__bicep_imported_from!": {
+          "sourceTemplate": "types.bicep"
+        }
+      }
+    },
     "_1.Falsv6Series": {
       "type": "string",
       "allowedValues": [
@@ -231,21 +342,6 @@
         "Standard_F48as_v6",
         "Standard_F64as_v6",
         "Standard_F8as_v6"
-      ],
-      "metadata": {
-        "__bicep_imported_from!": {
-          "sourceTemplate": "types.bicep"
-        }
-      }
-    },
-    "_1.Fsv2Series": {
-      "type": "string",
-      "allowedValues": [
-        "Standard_F16s_v2",
-        "Standard_F32s_v2",
-        "Standard_F48s_v2",
-        "Standard_F64s_v2",
-        "Standard_F72s_v2"
       ],
       "metadata": {
         "__bicep_imported_from!": {
@@ -815,88 +911,124 @@
     "supportedVmSize": {
       "type": "string",
       "allowedValues": [
+        "Standard_D128als_v7",
+        "Standard_D160als_v7",
+        "Standard_D16als_v6",
+        "Standard_D16als_v7",
         "Standard_D16ls_v5",
         "Standard_D16ls_v6",
+        "Standard_D16ls_v7",
         "Standard_D16s_v4",
         "Standard_D16s_v5",
         "Standard_D16s_v6",
+        "Standard_D16s_v7",
+        "Standard_D32als_v6",
+        "Standard_D32als_v7",
         "Standard_D32as_v5",
         "Standard_D32as_v6",
+        "Standard_D32as_v7",
         "Standard_D32ls_v5",
         "Standard_D32ls_v6",
+        "Standard_D32ls_v7",
         "Standard_D32s_v4",
         "Standard_D32s_v5",
         "Standard_D32s_v6",
+        "Standard_D32s_v7",
+        "Standard_D48als_v6",
+        "Standard_D48als_v7",
         "Standard_D48as_v5",
         "Standard_D48as_v6",
+        "Standard_D48as_v7",
         "Standard_D48ls_v5",
         "Standard_D48ls_v6",
+        "Standard_D48ls_v7",
         "Standard_D48s_v4",
         "Standard_D48s_v5",
         "Standard_D48s_v6",
+        "Standard_D48s_v7",
+        "Standard_D64als_v6",
+        "Standard_D64als_v7",
         "Standard_D64as_v5",
         "Standard_D64as_v6",
+        "Standard_D64as_v7",
         "Standard_D64ls_v5",
         "Standard_D64ls_v6",
+        "Standard_D64ls_v7",
         "Standard_D64s_v4",
         "Standard_D64s_v5",
         "Standard_D64s_v6",
+        "Standard_D64s_v7",
         "Standard_D8s_v4",
         "Standard_D8s_v5",
         "Standard_D8s_v6",
+        "Standard_D8s_v7",
+        "Standard_D96als_v6",
+        "Standard_D96als_v7",
         "Standard_D96as_v5",
         "Standard_D96as_v6",
+        "Standard_D96as_v7",
         "Standard_D96ls_v5",
         "Standard_D96ls_v6",
+        "Standard_D96ls_v7",
         "Standard_D96s_v5",
         "Standard_D96s_v6",
+        "Standard_D96s_v7",
         "Standard_E16as_v5",
         "Standard_E16as_v6",
+        "Standard_E16as_v7",
         "Standard_E16bs_v5",
         "Standard_E16s_v5",
         "Standard_E16s_v6",
+        "Standard_E16s_v7",
         "Standard_E20as_v5",
         "Standard_E20as_v6",
+        "Standard_E20as_v7",
         "Standard_E20s_v5",
         "Standard_E20s_v6",
+        "Standard_E20s_v7",
         "Standard_E32as_v5",
         "Standard_E32as_v6",
+        "Standard_E32as_v7",
         "Standard_E32bs_v5",
         "Standard_E32s_v5",
         "Standard_E32s_v6",
+        "Standard_E32s_v7",
         "Standard_E48as_v5",
         "Standard_E48as_v6",
+        "Standard_E48as_v7",
         "Standard_E48bs_v5",
         "Standard_E48s_v5",
         "Standard_E48s_v6",
+        "Standard_E48s_v7",
         "Standard_E4bs_v5",
         "Standard_E4s_v5",
         "Standard_E4s_v6",
+        "Standard_E4s_v7",
         "Standard_E64as_v5",
         "Standard_E64as_v6",
+        "Standard_E64as_v7",
         "Standard_E64bs_v5",
         "Standard_E64s_v5",
         "Standard_E64s_v6",
+        "Standard_E64s_v7",
         "Standard_E8bs_v5",
         "Standard_E8s_v5",
         "Standard_E8s_v6",
+        "Standard_E8s_v7",
         "Standard_E96as_v5",
         "Standard_E96as_v6",
+        "Standard_E96as_v7",
         "Standard_E96s_v5",
         "Standard_E96s_v6",
+        "Standard_E96s_v7",
         "Standard_F16als_v6",
         "Standard_F16as_v6",
-        "Standard_F16s_v2",
         "Standard_F32als_v6",
         "Standard_F32as_v6",
-        "Standard_F32s_v2",
         "Standard_F48als_v6",
         "Standard_F48as_v6",
-        "Standard_F48s_v2",
         "Standard_F64als_v6",
         "Standard_F64as_v6",
-        "Standard_F64s_v2",
-        "Standard_F72s_v2",
         "Standard_F8as_v6",
         "Standard_FX12mds",
         "Standard_FX24mds",
@@ -1291,6 +1423,13 @@
     }
   },
   "resources": {
+    "res_keyVaultSecretsUserRoleDefinition": {
+      "existing": true,
+      "type": "Microsoft.Authorization/roleDefinitions",
+      "apiVersion": "2022-04-01",
+      "subscriptionId": "[subscription().subscriptionId]",
+      "name": "4633458b-17de-408a-b874-0445c86b69e6"
+    },
     "mod_vnet": {
       "type": "Microsoft.Resources/deployments",
       "apiVersion": "2025-04-01",
@@ -1314,8 +1453,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.48.1.52935",
-              "templateHash": "16552142629079713917"
+              "version": "0.50.24.23643",
+              "templateHash": "5310078607397300890"
             }
           },
           "parameters": {
@@ -1428,8 +1567,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.48.1.52935",
-              "templateHash": "16232526845005281809"
+              "version": "0.50.24.23643",
+              "templateHash": "15842382141059376762"
             }
           },
           "parameters": {
@@ -1539,8 +1678,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.48.1.52935",
-              "templateHash": "17291241626107953332"
+              "version": "0.50.24.23643",
+              "templateHash": "12653470454043623665"
             }
           },
           "parameters": {
@@ -1695,31 +1834,6 @@
                 "hardwareProfile": {
                   "vmSize": "[parameters('vmSize')]"
                 },
-                "osProfile": {
-                  "computerName": "labenv",
-                  "adminUsername": "[parameters('adminUserName')]",
-                  "adminPassword": "[parameters('adminPassword')]",
-                  "windowsConfiguration": {
-                    "provisionVMAgent": true,
-                    "enableAutomaticUpdates": true,
-                    "patchSettings": {
-                      "enableHotpatching": true,
-                      "patchMode": "AutomaticByPlatform",
-                      "automaticByPlatformSettings": {
-                        "rebootSetting": "Never"
-                      },
-                      "assessmentMode": "ImageDefault"
-                    }
-                  }
-                },
-                "licenseType": "[if(parameters('hasEligibleWindowsServerLicense'), 'Windows_Server', 'None')]",
-                "networkProfile": {
-                  "networkInterfaces": [
-                    {
-                      "id": "[resourceId('Microsoft.Network/networkInterfaces', format('{0}-nic1', parameters('vmName')))]"
-                    }
-                  ]
-                },
                 "storageProfile": {
                   "copy": [
                     {
@@ -1754,11 +1868,44 @@
                     "version": "latest"
                   }
                 },
+                "networkProfile": {
+                  "networkInterfaces": [
+                    {
+                      "id": "[resourceId('Microsoft.Network/networkInterfaces', format('{0}-nic1', parameters('vmName')))]"
+                    }
+                  ]
+                },
+                "osProfile": {
+                  "computerName": "labenv",
+                  "adminUsername": "[parameters('adminUserName')]",
+                  "adminPassword": "[parameters('adminPassword')]",
+                  "windowsConfiguration": {
+                    "provisionVMAgent": true,
+                    "enableAutomaticUpdates": true,
+                    "patchSettings": {
+                      "enableHotpatching": true,
+                      "patchMode": "AutomaticByPlatform",
+                      "automaticByPlatformSettings": {
+                        "rebootSetting": "Never"
+                      },
+                      "assessmentMode": "ImageDefault"
+                    }
+                  }
+                },
+                "securityProfile": {
+                  "securityType": "TrustedLaunch",
+                  "uefiSettings": {
+                    "secureBootEnabled": true,
+                    "vTpmEnabled": true
+                  },
+                  "encryptionAtHost": true
+                },
                 "diagnosticsProfile": {
                   "bootDiagnostics": {
                     "enabled": true
                   }
                 },
+                "licenseType": "[if(parameters('hasEligibleWindowsServerLicense'), 'Windows_Server', 'None')]",
                 "userData": "[parameters('base64EncodedLabConfig')]"
               },
               "identity": {
@@ -1836,8 +1983,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.48.1.52935",
-              "templateHash": "13953223106034029838"
+              "version": "0.50.24.23643",
+              "templateHash": "17740297883678867842"
             }
           },
           "parameters": {
@@ -1948,7 +2095,7 @@
             "value": "[reference('mod_labHostVm').outputs.principalId.value]"
           },
           "roleDefinitionId": {
-            "value": "[roleDefinitions('Key Vault Secrets User').id]"
+            "value": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', '4633458b-17de-408a-b874-0445c86b69e6')]"
           }
         },
         "template": {
@@ -1957,8 +2104,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.48.1.52935",
-              "templateHash": "9458830307743358045"
+              "version": "0.50.24.23643",
+              "templateHash": "15335865069310800940"
             }
           },
           "parameters": {
@@ -2039,8 +2186,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.48.1.52935",
-              "templateHash": "8098995913173380413"
+              "version": "0.50.24.23643",
+              "templateHash": "8797748190848468636"
             }
           },
           "parameters": {
@@ -2251,8 +2398,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.48.1.52935",
-              "templateHash": "7340500904854376811"
+              "version": "0.50.24.23643",
+              "templateHash": "16414355252969807346"
             }
           },
           "parameters": {
@@ -2365,8 +2512,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.48.1.52935",
-              "templateHash": "10795662112398735551"
+              "version": "0.50.24.23643",
+              "templateHash": "10956279528293228202"
             }
           },
           "parameters": {
@@ -2471,8 +2618,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.48.1.52935",
-              "templateHash": "10795662112398735551"
+              "version": "0.50.24.23643",
+              "templateHash": "10956279528293228202"
             }
           },
           "parameters": {
@@ -2576,8 +2723,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.48.1.52935",
-              "templateHash": "10795662112398735551"
+              "version": "0.50.24.23643",
+              "templateHash": "10956279528293228202"
             }
           },
           "parameters": {
@@ -2680,8 +2827,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.48.1.52935",
-              "templateHash": "7340500904854376811"
+              "version": "0.50.24.23643",
+              "templateHash": "16414355252969807346"
             }
           },
           "parameters": {
@@ -2797,8 +2944,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.48.1.52935",
-              "templateHash": "10795662112398735551"
+              "version": "0.50.24.23643",
+              "templateHash": "10956279528293228202"
             }
           },
           "parameters": {
@@ -2904,8 +3051,8 @@
           "metadata": {
             "_generator": {
               "name": "bicep",
-              "version": "0.48.1.52935",
-              "templateHash": "10795662112398735551"
+              "version": "0.50.24.23643",
+              "templateHash": "10956279528293228202"
             }
           },
           "parameters": {
