@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.50.24.23643",
-      "templateHash": "12518415205728532166"
+      "templateHash": "9997851330993819992"
     }
   },
   "definitions": {
@@ -1679,7 +1679,7 @@
             "_generator": {
               "name": "bicep",
               "version": "0.50.24.23643",
-              "templateHash": "12653470454043623665"
+              "templateHash": "6759181733235529138"
             }
           },
           "parameters": {
@@ -1740,7 +1740,7 @@
             "dataDiskCount": {
               "type": "int",
               "minValue": 8,
-              "maxValue": 32,
+              "maxValue": 64,
               "metadata": {
                 "description": "The number of data disks on the lab host virtual machine."
               }
