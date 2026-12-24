@@ -13,6 +13,21 @@ param (
 $ErrorActionPreference = 'Stop'
 $WarningPreference = 'Continue'
 
+function Test-PublicNetworkAccess
+{
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true)]
+        [string] $ResourceGroupName,
+    
+        [Parameter(Mandatory = $true)]
+        [string] $StorageAccountName
+    )
+
+    $storageAccount = Get-AzStorageAccount -ResourceGroupName $ResourceGroupName -Name $StorageAccountName
+    return $storageAccount.PublicNetworkAccess -eq 'Enabled'
+}
+
 function Get-DestinationWebContainer
 {
     [CmdletBinding()]
@@ -105,6 +120,14 @@ function Get-WebEndpoint
 
     $storageAccount = Get-AzStorageAccount -ResourceGroupName $ResourceGroupName -Name $StorageAccountName
     return $storageAccount.PrimaryEndpoints.Web
+}
+
+#
+# Check the public network access setting on the storage account.
+#
+
+if (-not (Test-PublicNetworkAccess -ResourceGroupName $ResourceGroupName -StorageAccountName $StorageAccountName)) {
+    throw 'The storage account "{0}" does not have public network access enabled.' -f $StorageAccountName
 }
 
 #
