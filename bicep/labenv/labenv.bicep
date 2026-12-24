@@ -315,12 +315,17 @@ module mod_keyVault './keyvault.bicep' = {
 }
 
 // Key Vault RBAC
+resource res_keyVaultSecretsUserRoleDefinition 'Microsoft.Authorization/roleDefinitions@2022-04-01' existing = {
+  scope: subscription()
+  name: '4633458b-17de-408a-b874-0445c86b69e6'  // Key Vault Secrets User
+}
+
 module mod_keyVaultRbac './keyvault-rbac.bicep' = {
   name: 'assign-key-vault-rbac-with-host-vm-managed-id'
   params: {
     keyVaultName: labConfig.keyVault.name
     servicePrincipalId: mod_labHostVm.outputs.principalId
-    roleDefinitionId: roleDefinitions('Key Vault Secrets User').id
+    roleDefinitionId: res_keyVaultSecretsUserRoleDefinition.id
   }
 }
 
