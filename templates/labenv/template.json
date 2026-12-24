@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.50.24.23643",
-      "templateHash": "9997851330993819992"
+      "templateHash": "13061366679346913685"
     }
   },
   "definitions": {
@@ -838,7 +838,7 @@
     "supportedDataDiskCount": {
       "type": "int",
       "minValue": 8,
-      "maxValue": 32,
+      "maxValue": 64,
       "metadata": {
         "__bicep_imported_from!": {
           "sourceTemplate": "types.bicep"
@@ -1674,12 +1674,544 @@
         },
         "template": {
           "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "languageVersion": "2.0",
           "contentVersion": "1.0.0.0",
           "metadata": {
             "_generator": {
               "name": "bicep",
               "version": "0.50.24.23643",
-              "templateHash": "6759181733235529138"
+              "templateHash": "10979578106435568914"
+            }
+          },
+          "definitions": {
+            "_1.Dalsv6Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_D16als_v6",
+                "Standard_D32als_v6",
+                "Standard_D48als_v6",
+                "Standard_D64als_v6",
+                "Standard_D96als_v6"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Dalsv7Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_D128als_v7",
+                "Standard_D160als_v7",
+                "Standard_D16als_v7",
+                "Standard_D32als_v7",
+                "Standard_D48als_v7",
+                "Standard_D64als_v7",
+                "Standard_D96als_v7"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Dasv5Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_D32as_v5",
+                "Standard_D48as_v5",
+                "Standard_D64as_v5",
+                "Standard_D96as_v5"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Dasv6Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_D32as_v6",
+                "Standard_D48as_v6",
+                "Standard_D64as_v6",
+                "Standard_D96as_v6"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Dasv7Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_D32as_v7",
+                "Standard_D48as_v7",
+                "Standard_D64as_v7",
+                "Standard_D96as_v7"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Dlsv5Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_D16ls_v5",
+                "Standard_D32ls_v5",
+                "Standard_D48ls_v5",
+                "Standard_D64ls_v5",
+                "Standard_D96ls_v5"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Dlsv6Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_D16ls_v6",
+                "Standard_D32ls_v6",
+                "Standard_D48ls_v6",
+                "Standard_D64ls_v6",
+                "Standard_D96ls_v6"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Dlsv7Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_D16ls_v7",
+                "Standard_D32ls_v7",
+                "Standard_D48ls_v7",
+                "Standard_D64ls_v7",
+                "Standard_D96ls_v7"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Dsv4Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_D16s_v4",
+                "Standard_D32s_v4",
+                "Standard_D48s_v4",
+                "Standard_D64s_v4",
+                "Standard_D8s_v4"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Dsv5Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_D16s_v5",
+                "Standard_D32s_v5",
+                "Standard_D48s_v5",
+                "Standard_D64s_v5",
+                "Standard_D8s_v5",
+                "Standard_D96s_v5"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Dsv6Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_D16s_v6",
+                "Standard_D32s_v6",
+                "Standard_D48s_v6",
+                "Standard_D64s_v6",
+                "Standard_D8s_v6",
+                "Standard_D96s_v6"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Dsv7Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_D16s_v7",
+                "Standard_D32s_v7",
+                "Standard_D48s_v7",
+                "Standard_D64s_v7",
+                "Standard_D8s_v7",
+                "Standard_D96s_v7"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Easv5Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_E16as_v5",
+                "Standard_E20as_v5",
+                "Standard_E32as_v5",
+                "Standard_E48as_v5",
+                "Standard_E64as_v5",
+                "Standard_E96as_v5"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Easv6Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_E16as_v6",
+                "Standard_E20as_v6",
+                "Standard_E32as_v6",
+                "Standard_E48as_v6",
+                "Standard_E64as_v6",
+                "Standard_E96as_v6"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Easv7Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_E16as_v7",
+                "Standard_E20as_v7",
+                "Standard_E32as_v7",
+                "Standard_E48as_v7",
+                "Standard_E64as_v7",
+                "Standard_E96as_v7"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Ebsv5Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_E16bs_v5",
+                "Standard_E32bs_v5",
+                "Standard_E48bs_v5",
+                "Standard_E4bs_v5",
+                "Standard_E64bs_v5",
+                "Standard_E8bs_v5"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Esv5Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_E16s_v5",
+                "Standard_E20s_v5",
+                "Standard_E32s_v5",
+                "Standard_E48s_v5",
+                "Standard_E4s_v5",
+                "Standard_E64s_v5",
+                "Standard_E8s_v5",
+                "Standard_E96s_v5"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Esv6Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_E16s_v6",
+                "Standard_E20s_v6",
+                "Standard_E32s_v6",
+                "Standard_E48s_v6",
+                "Standard_E4s_v6",
+                "Standard_E64s_v6",
+                "Standard_E8s_v6",
+                "Standard_E96s_v6"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Esv7Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_E16s_v7",
+                "Standard_E20s_v7",
+                "Standard_E32s_v7",
+                "Standard_E48s_v7",
+                "Standard_E4s_v7",
+                "Standard_E64s_v7",
+                "Standard_E8s_v7",
+                "Standard_E96s_v7"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Falsv6Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_F16als_v6",
+                "Standard_F32als_v6",
+                "Standard_F48als_v6",
+                "Standard_F64als_v6"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.Fasv6Series": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_F16as_v6",
+                "Standard_F32as_v6",
+                "Standard_F48as_v6",
+                "Standard_F64as_v6",
+                "Standard_F8as_v6"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "_1.FXSeries": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_FX12mds",
+                "Standard_FX24mds",
+                "Standard_FX36mds",
+                "Standard_FX48mds",
+                "Standard_FX4mds"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "supportedDataDiskCount": {
+              "type": "int",
+              "minValue": 8,
+              "maxValue": 64,
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "supportedDataDiskSize": {
+              "type": "int",
+              "allowedValues": [
+                1024,
+                128,
+                256,
+                32,
+                512,
+                64
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "supportedDataDiskType": {
+              "type": "string",
+              "allowedValues": [
+                "Premium_LRS",
+                "StandardSSD_LRS"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "supportedOsDiskType": {
+              "type": "string",
+              "allowedValues": [
+                "Premium_LRS",
+                "StandardSSD_LRS",
+                "Standard_LRS"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
+            },
+            "supportedVmSize": {
+              "type": "string",
+              "allowedValues": [
+                "Standard_D128als_v7",
+                "Standard_D160als_v7",
+                "Standard_D16als_v6",
+                "Standard_D16als_v7",
+                "Standard_D16ls_v5",
+                "Standard_D16ls_v6",
+                "Standard_D16ls_v7",
+                "Standard_D16s_v4",
+                "Standard_D16s_v5",
+                "Standard_D16s_v6",
+                "Standard_D16s_v7",
+                "Standard_D32als_v6",
+                "Standard_D32als_v7",
+                "Standard_D32as_v5",
+                "Standard_D32as_v6",
+                "Standard_D32as_v7",
+                "Standard_D32ls_v5",
+                "Standard_D32ls_v6",
+                "Standard_D32ls_v7",
+                "Standard_D32s_v4",
+                "Standard_D32s_v5",
+                "Standard_D32s_v6",
+                "Standard_D32s_v7",
+                "Standard_D48als_v6",
+                "Standard_D48als_v7",
+                "Standard_D48as_v5",
+                "Standard_D48as_v6",
+                "Standard_D48as_v7",
+                "Standard_D48ls_v5",
+                "Standard_D48ls_v6",
+                "Standard_D48ls_v7",
+                "Standard_D48s_v4",
+                "Standard_D48s_v5",
+                "Standard_D48s_v6",
+                "Standard_D48s_v7",
+                "Standard_D64als_v6",
+                "Standard_D64als_v7",
+                "Standard_D64as_v5",
+                "Standard_D64as_v6",
+                "Standard_D64as_v7",
+                "Standard_D64ls_v5",
+                "Standard_D64ls_v6",
+                "Standard_D64ls_v7",
+                "Standard_D64s_v4",
+                "Standard_D64s_v5",
+                "Standard_D64s_v6",
+                "Standard_D64s_v7",
+                "Standard_D8s_v4",
+                "Standard_D8s_v5",
+                "Standard_D8s_v6",
+                "Standard_D8s_v7",
+                "Standard_D96als_v6",
+                "Standard_D96als_v7",
+                "Standard_D96as_v5",
+                "Standard_D96as_v6",
+                "Standard_D96as_v7",
+                "Standard_D96ls_v5",
+                "Standard_D96ls_v6",
+                "Standard_D96ls_v7",
+                "Standard_D96s_v5",
+                "Standard_D96s_v6",
+                "Standard_D96s_v7",
+                "Standard_E16as_v5",
+                "Standard_E16as_v6",
+                "Standard_E16as_v7",
+                "Standard_E16bs_v5",
+                "Standard_E16s_v5",
+                "Standard_E16s_v6",
+                "Standard_E16s_v7",
+                "Standard_E20as_v5",
+                "Standard_E20as_v6",
+                "Standard_E20as_v7",
+                "Standard_E20s_v5",
+                "Standard_E20s_v6",
+                "Standard_E20s_v7",
+                "Standard_E32as_v5",
+                "Standard_E32as_v6",
+                "Standard_E32as_v7",
+                "Standard_E32bs_v5",
+                "Standard_E32s_v5",
+                "Standard_E32s_v6",
+                "Standard_E32s_v7",
+                "Standard_E48as_v5",
+                "Standard_E48as_v6",
+                "Standard_E48as_v7",
+                "Standard_E48bs_v5",
+                "Standard_E48s_v5",
+                "Standard_E48s_v6",
+                "Standard_E48s_v7",
+                "Standard_E4bs_v5",
+                "Standard_E4s_v5",
+                "Standard_E4s_v6",
+                "Standard_E4s_v7",
+                "Standard_E64as_v5",
+                "Standard_E64as_v6",
+                "Standard_E64as_v7",
+                "Standard_E64bs_v5",
+                "Standard_E64s_v5",
+                "Standard_E64s_v6",
+                "Standard_E64s_v7",
+                "Standard_E8bs_v5",
+                "Standard_E8s_v5",
+                "Standard_E8s_v6",
+                "Standard_E8s_v7",
+                "Standard_E96as_v5",
+                "Standard_E96as_v6",
+                "Standard_E96as_v7",
+                "Standard_E96s_v5",
+                "Standard_E96s_v6",
+                "Standard_E96s_v7",
+                "Standard_F16als_v6",
+                "Standard_F16as_v6",
+                "Standard_F32als_v6",
+                "Standard_F32as_v6",
+                "Standard_F48als_v6",
+                "Standard_F48as_v6",
+                "Standard_F64als_v6",
+                "Standard_F64as_v6",
+                "Standard_F8as_v6",
+                "Standard_FX12mds",
+                "Standard_FX24mds",
+                "Standard_FX36mds",
+                "Standard_FX48mds",
+                "Standard_FX4mds"
+              ],
+              "metadata": {
+                "__bicep_imported_from!": {
+                  "sourceTemplate": "types.bicep"
+                }
+              }
             }
           },
           "parameters": {
@@ -1714,33 +2246,31 @@
               }
             },
             "vmSize": {
-              "type": "string",
+              "$ref": "#/definitions/supportedVmSize",
               "metadata": {
                 "description": "The lab host virtual machine size."
               }
             },
             "osDiskType": {
-              "type": "string",
+              "$ref": "#/definitions/supportedOsDiskType",
               "metadata": {
                 "description": "The storage type of the lab host virtual machine's OS disk."
               }
             },
             "dataDiskType": {
-              "type": "string",
+              "$ref": "#/definitions/supportedDataDiskType",
               "metadata": {
                 "description": "The storage type of the lab host virtual machine's data disk."
               }
             },
             "dataDiskSize": {
-              "type": "int",
+              "$ref": "#/definitions/supportedDataDiskSize",
               "metadata": {
                 "description": "The size of individual disk of the lab host virtual machine's data disks in GiB."
               }
             },
             "dataDiskCount": {
-              "type": "int",
-              "minValue": 8,
-              "maxValue": 64,
+              "$ref": "#/definitions/supportedDataDiskCount",
               "metadata": {
                 "description": "The number of data disks on the lab host virtual machine."
               }
@@ -1782,8 +2312,8 @@
               }
             }
           },
-          "resources": [
-            {
+          "resources": {
+            "res_publicIpAddress": {
               "type": "Microsoft.Network/publicIPAddresses",
               "apiVersion": "2025-07-01",
               "name": "[format('{0}-ip1', parameters('vmName'))]",
@@ -1798,7 +2328,7 @@
                 }
               }
             },
-            {
+            "res_networkInterface": {
               "type": "Microsoft.Network/networkInterfaces",
               "apiVersion": "2025-07-01",
               "name": "[format('{0}-nic1', parameters('vmName'))]",
@@ -1822,10 +2352,10 @@
                 "enableAcceleratedNetworking": true
               },
               "dependsOn": [
-                "[resourceId('Microsoft.Network/publicIPAddresses', format('{0}-ip1', parameters('vmName')))]"
+                "res_publicIpAddress"
               ]
             },
-            {
+            "res_virtualMachine": {
               "type": "Microsoft.Compute/virtualMachines",
               "apiVersion": "2025-11-01",
               "name": "[parameters('vmName')]",
@@ -1912,10 +2442,10 @@
                 "type": "SystemAssigned"
               },
               "dependsOn": [
-                "[resourceId('Microsoft.Network/networkInterfaces', format('{0}-nic1', parameters('vmName')))]"
+                "res_networkInterface"
               ]
             },
-            {
+            "res_autoshutdownSchedule": {
               "condition": "[parameters('shouldEnabledAutoshutdown')]",
               "type": "Microsoft.DevTestLab/schedules",
               "apiVersion": "2018-09-15",
@@ -1931,18 +2461,18 @@
                 "targetResourceId": "[resourceId('Microsoft.Compute/virtualMachines', parameters('vmName'))]"
               },
               "dependsOn": [
-                "[resourceId('Microsoft.Compute/virtualMachines', parameters('vmName'))]"
+                "res_virtualMachine"
               ]
             }
-          ],
+          },
           "outputs": {
             "fqdn": {
               "type": "string",
-              "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses', format('{0}-ip1', parameters('vmName'))), '2025-07-01').dnsSettings.fqdn]"
+              "value": "[reference('res_publicIpAddress').dnsSettings.fqdn]"
             },
             "principalId": {
               "type": "string",
-              "value": "[reference(resourceId('Microsoft.Compute/virtualMachines', parameters('vmName')), '2025-11-01', 'full').identity.principalId]"
+              "value": "[reference('res_virtualMachine', '2025-11-01', 'full').identity.principalId]"
             }
           }
         }
