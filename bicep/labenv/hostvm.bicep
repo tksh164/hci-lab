@@ -1,3 +1,11 @@
+import {
+  supportedOsDiskType
+  supportedDataDiskType
+  supportedDataDiskSize
+  supportedDataDiskCount
+  supportedVmSize
+} from './types.bicep'
+
 //
 // Parameters
 //
@@ -19,21 +27,19 @@ param adminUserName string
 param adminPassword string
 
 @description('''The lab host virtual machine size.''')
-param vmSize string
+param vmSize supportedVmSize
 
 @description('''The storage type of the lab host virtual machine's OS disk.''')
-param osDiskType string
+param osDiskType supportedOsDiskType
 
 @description('''The storage type of the lab host virtual machine's data disk.''')
-param dataDiskType string
+param dataDiskType supportedDataDiskType
 
 @description('''The size of individual disk of the lab host virtual machine's data disks in GiB.''')
-param dataDiskSize int
+param dataDiskSize supportedDataDiskSize
 
 @description('''The number of data disks on the lab host virtual machine.''')
-@minValue(8)
-@maxValue(64)
-param dataDiskCount int
+param dataDiskCount supportedDataDiskCount
 
 @description('''By specifying True, you confirm you have an eligible Windows Server license with Software Assurance or Windows Server subscription to apply this Azure Hybrid Benefit. You can read more about compliance here: http://go.microsoft.com/fwlink/?LinkId=859786''')
 param hasEligibleWindowsServerLicense bool

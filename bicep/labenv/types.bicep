@@ -66,7 +66,7 @@ type supportedDataDiskSize = 32 | 64 | 128 | 256 | 512 | 1024
 
 @export()
 @minValue(8)
-@maxValue(32)
+@maxValue(64)
 type supportedDataDiskCount = int
 
 @export()
