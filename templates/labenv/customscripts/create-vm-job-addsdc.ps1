@@ -388,8 +388,9 @@ try {
     Remove-FileWithinVM @params
     'Delete the module files within the VM has been completed.' | Write-ScriptLog
 
-    # Restart the VM.
-    Stop-VMSurely -VMName $vmConfig.VMName
+    'Stop the VM "{0}".' -f $vmConfig.VMName | Write-ScriptLog
+    Stop-VMWithRety -VMName $vmConfig.VMName
+    'Stop the VM "{0}" has been completed.' -f $vmConfig.VMName | Write-ScriptLog
 
     'Start the VM "{0}".' -f $vmConfig.VMName | Write-ScriptLog
     Start-VMWithRety -VMName $vmConfig.VMName

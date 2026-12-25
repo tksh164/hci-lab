@@ -802,11 +802,67 @@ function Start-VMWithRety {
         catch {
             # NOTE: In sometimes, we need retry to waiting for unmount the VHD.
             New-ExceptionMessage -ErrorRecord $_ -AsHandled | Write-ScriptLog -Level Warning
-            Start-Sleep -Seconds $AttemptIntervalSeconds
         }
+        Start-Sleep -Seconds $AttemptIntervalSeconds
 
         if ((Get-Date) -gt ($attemptStartTime + $AttemptDuration)) {
             $exceptionMessage = 'The VM "{0}" was not start in the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
+            $exceptionMessage | Write-ScriptLog -Level Error
+            throw $exceptionMessage
+        }
+    }
+}
+
+function Stop-VMWithRety {
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true)]
+        [string] $VMName,
+
+        [Parameter(Mandatory = $false)]
+        [TimeSpan] $AttemptDuration = (New-TimeSpan -Minutes 5),
+
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(0, 3600)]
+        [int] $AttemptIntervalSeconds = 5
+    )
+
+    $attemptStartTime = Get-Date
+    while ($true) {
+        try {
+            Stop-VM -Name $VMName
+            'Stop the VM "{0}" was initiated.' -f $VMName | Write-ScriptLog
+            break
+        }
+        catch {
+            New-ExceptionMessage -ErrorRecord $_ -AsHandled | Write-ScriptLog -Level Warning
+
+            # A system shutdown has already been scheduled.
+            if (($_.Exception -is [Microsoft.HyperV.PowerShell.VirtualizationException]) -and ($_.Exception.Message -like '*0x800704a6*')) {
+                'A system shutdown has already been scheduled.' -f $VMName | Write-ScriptLog
+            }
+        }
+        Start-Sleep -Seconds $AttemptIntervalSeconds
+
+        if ((Get-Date) -gt ($attemptStartTime + $AttemptDuration)) {
+            $exceptionMessage = 'Stop the VM "{0}" could not initiated in the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
+            $exceptionMessage | Write-ScriptLog -Level Error
+            throw $exceptionMessage
+        }
+    }
+
+    $turnOffCheckStartTime = Get-Date
+    while ($true) {
+        $vmState = (Get-VM -VMName $VMName).State
+        'The VM "{0}" is in the "{1}" state.' -f $VMName, $vmState | Write-ScriptLog
+        if ($vmState -eq 'Off') {
+            'The VM "{0}" is stopped.' -f $VMName | Write-ScriptLog
+            break
+        }
+        Start-Sleep -Seconds $AttemptIntervalSeconds
+
+        if ((Get-Date) -gt ($turnOffCheckStartTime + $AttemptDuration)) {
+            $exceptionMessage = 'The VM "{0}" was not stopped in the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
             $exceptionMessage | Write-ScriptLog -Level Error
             throw $exceptionMessage
         }
@@ -896,90 +952,6 @@ function Wait-VMReady {
             continue attempt
         }
     }
-}
-
-function Stop-VMSurely {
-    [CmdletBinding()]
-    param (
-        [Parameter(Mandatory = $true)]
-        [string] $VMName,
-
-        [Parameter(Mandatory = $false)]
-        [TimeSpan] $AttemptDuration = (New-TimeSpan -Minutes 5),
-
-        [Parameter(Mandatory = $false)]
-        [ValidateRange(0, 3600)]
-        [int] $AttemptIntervalSeconds = 5
-    )
-
-    'Stop the VM "{0}".' -f $VMName | Write-ScriptLog
-    $isStopVMInitiated = $false
-    $isGuestOsRebooted = $false
-    $attemptStopVMStartTime = Get-Date
-    while ((Get-Date) -lt ($attemptStopVMStartTime + $AttemptDuration)) {
-        try {
-            Stop-VM -Name $VMName
-            'Stop the VM "{0}" was initiated.' -f $VMName | Write-ScriptLog
-            $isStopVMInitiated = $true
-            break
-        }
-        catch {
-            New-ExceptionMessage -ErrorRecord $_ -AsHandled | Write-ScriptLog -Level Warning
-
-            # A system shutdown has already been scheduled.
-            if (($_.Exception -is [Microsoft.HyperV.PowerShell.VirtualizationException]) -and ($_.Exception.Message -like '*0x800704a6*')) {
-                'A system shutdown has already been scheduled.' -f $VMName | Write-ScriptLog
-                $isGuestOsRebooted = $true
-                $isStopVMInitiated = $true
-                break
-            }
-        }
-        Start-Sleep -Seconds $AttemptIntervalSeconds
-
-        # catch [Microsoft.HyperV.PowerShell.VirtualizationException] {
-        #     # A system shutdown has already been scheduled.
-        #     if ($_.Exception.Message -like '*0x800704a6*') {
-        #         New-ExceptionMessage -ErrorRecord $_ -AsHandled | Write-ScriptLog -Level Warning
-        #         Start-Sleep -Seconds $AttemptIntervalSeconds
-        #     }
-        #     else {
-        #         throw $_
-        #     }
-        # }
-    }
-
-    if (-not $isStopVMInitiated) {
-        $exceptionMessage = 'Stop the VM "{0}" could not initiated in the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
-        $exceptionMessage | Write-ScriptLog -Level Error
-        throw $exceptionMessage
-    }
-
-    # Wait for the VM to turn off.
-    $turnOffProbingStartTime = Get-Date
-    while ((Get-Date) -lt ($turnOffProbingStartTime + $AttemptDuration)) {
-        # Check the VM was turned off.
-        $vm = Get-VM -VMName $VMName
-        if ($vm.State -eq 'Off') {
-            'The VM "{0}" is stopped.' -f $VMName | Write-ScriptLog
-            return
-        }
-
-        # Check the VM is rebooted if the guest OS is rebooted instead of turning off.
-        if ($isGuestOsRebooted) {
-            $heartbeatVmis = Get-VMIntegrationService -VMName $VMName -Name 'Heartbeat'
-            if ($heartbeatVmis.PrimaryOperationalStatus -ne 'Ok') {
-                'The heartbeat service on the VM "{0}" is not available. It seems rebooted.' -f $VMName | Write-ScriptLog
-                return
-            }
-        }
-
-        'The VM "{0}" is "{1}". Wait for the VM "{0}" to stop.' -f $VMName, $vm.State | Write-ScriptLog
-        Start-Sleep -Seconds $AttemptIntervalSeconds
-    }
-
-    $exceptionMessage = 'The VM "{0}" was not stopped in the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
-    $exceptionMessage | Write-ScriptLog -Level Error
-    throw $exceptionMessage
 }
 
 function Wait-PowerShellDirectReady {
@@ -1698,9 +1670,9 @@ $exportFunctions = @(
     'New-RegistryKey',
     'Format-HciNodeName',
     'Invoke-VHDSpecialization',
-    'Stop-VMSurely',
     'Wait-PowerShellDirectReady',
     'Start-VMWithRety',
+    'Stop-VMWithRety',
     'Wait-VMReady',
     'Block-AddsDomainOperation',
     'Unblock-AddsDomainOperation',
