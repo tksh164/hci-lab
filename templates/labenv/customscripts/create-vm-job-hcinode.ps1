@@ -506,16 +506,18 @@ try {
     }
     Invoke-VHDSpecialization @params
 
-    Start-VMSurely -VMName $vmConfig.VMName
-
     # Credentials
     $localAdminCredential = New-LogonCredential -DomainFqdn '.' -Password $adminPassword
     $domainAdminCredential = New-LogonCredential -DomainFqdn $labConfig.addsDomain.fqdn -Password $adminPassword
 
+    'Start the VM "{0}".' -f $vmConfig.VMName | Write-ScriptLog
+    Start-VMWithRety -VMName $vmConfig.VMName
+    'Start the VM "{0}" has been completed.' -f $vmConfig.VMName | Write-ScriptLog
+
     # NOTE: The VM automatically restarts at some point between after the VM started and before PowerShell Direct is ready.
-    'Wait for PowerShell Direct to be ready.' | Write-ScriptLog
-    Wait-PowerShellDirectReady -VMName $vmConfig.VMName -Credential $localAdminCredential
-    'PowerShell Direct is ready.' | Write-ScriptLog
+    'Wait for the VM "{0}" to be ready.' -f $vmConfig.VMName | Write-ScriptLog
+    Wait-VMReady -VMName $vmConfig.VMName -Credential $localAdminCredential -AttemptIntervalSeconds 45
+    'The VM "{0}" is ready.' -f $vmConfig.VMName | Write-ScriptLog
 
     if ($labNodeConfig.isAzureLocalDeployment) {
         'Wait for the Bootstrap services to be available.' | Write-ScriptLog
@@ -871,15 +873,18 @@ try {
 
     # Restart the VM.
     Stop-VMSurely -VMName $vmConfig.VMName
-    Start-VMSurely -VMName $vmConfig.VMName
 
-    'Wait for the VM to be ready.' | Write-ScriptLog
+    'Start the VM "{0}".' -f $vmConfig.VMName | Write-ScriptLog
+    Start-VMWithRety -VMName $vmConfig.VMName
+    'Start the VM "{0}" has been completed.' -f $vmConfig.VMName | Write-ScriptLog
+
+    'Wait for the VM "{0}" to be ready.' -f $vmConfig.VMName | Write-ScriptLog
     $params = @{
         VMName     = $vmConfig.VMName
         Credential = if ($labNodeConfig.shouldJoinToAddsDomain) { $domainAdminCredential } else { $localAdminCredential }
     }
-    Wait-PowerShellDirectReady @params
-    'The VM is ready.' | Write-ScriptLog
+    Wait-VMReady @params
+    'The VM "{0}" is ready.' -f $vmConfig.VMName | Write-ScriptLog
 
     'This script has been completed all tasks.' | Write-ScriptLog
 }

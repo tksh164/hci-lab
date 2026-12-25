@@ -775,7 +775,7 @@ function CreateWaitHandleForSerialization {
     )
 }
 
-function Start-VMSurely {
+function Start-VMWithRety {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
@@ -788,17 +788,14 @@ function Start-VMSurely {
         [ValidateRange(0, 3600)]
         [int] $AttemptIntervalSeconds = 5
     )
-
-    # Start the VM.
-    $isVMStarted = $false
-    $vmStartTime = Get-Date
-    while ((Get-Date) -lt ($vmStartTime + $AttemptDuration)) {
+    
+    $attemptStartTime = Get-Date
+    while ($true) {
         try {
-            'Start the VM "{0}".' -f $VMName | Write-ScriptLog
+            'Attempting to start the VM "{0}".' -f $VMName | Write-ScriptLog
             $vm = Start-VM -Name $VMName -Passthru -ErrorAction Stop
             if ($vm -ne $null) {
                 'The VM "{0}" is started.' -f $VMName | Write-ScriptLog
-                $isVMStarted = $true
                 break
             }
         }
@@ -807,29 +804,98 @@ function Start-VMSurely {
             New-ExceptionMessage -ErrorRecord $_ -AsHandled | Write-ScriptLog -Level Warning
             Start-Sleep -Seconds $AttemptIntervalSeconds
         }
-    }
 
-    if (-not $isVMStarted) {
-        $exceptionMessage = 'The VM "{0}" was not start in the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
-        $exceptionMessage | Write-ScriptLog -Level Error
-        throw $exceptionMessage
-    }
-
-    # Wait for the VM heartbeat service ready.
-    $heartbeatProbingStartTime = Get-Date
-    while ((Get-Date) -lt ($heartbeatProbingStartTime + $AttemptDuration)) {
-        $heartbeatVmis = Get-VMIntegrationService -VMName $VMName -Name 'Heartbeat'
-        if ($heartbeatVmis.PrimaryOperationalStatus -eq 'Ok') {
-            'The heartbeat service on the VM "{0}" is ready.' -f $VMName | Write-ScriptLog
-            return
+        if ((Get-Date) -gt ($attemptStartTime + $AttemptDuration)) {
+            $exceptionMessage = 'The VM "{0}" was not start in the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
+            $exceptionMessage | Write-ScriptLog -Level Error
+            throw $exceptionMessage
         }
-        'The heartbeat service on the VM "{0}" is not ready yet.' -f $VMName | Write-ScriptLog
-        Start-Sleep -Seconds $AttemptIntervalSeconds
     }
+}
 
-    $exceptionMessage = 'The heartbeat service on the VM "{0}" was not ready in the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
-    $exceptionMessage | Write-ScriptLog -Level Error
-    throw $exceptionMessage
+function Wait-VMReady {
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true)]
+        [string] $VMName,
+
+        [Parameter(Mandatory = $true)]
+        [PSCredential] $Credential,
+
+        [Parameter(Mandatory = $false)]
+        [TimeSpan] $AttemptDuration = (New-TimeSpan -Minutes 5),
+
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(0, 3600)]
+        [int] $AttemptIntervalSeconds = 10
+    )
+
+    $attemptStartTime = Get-Date
+    :attempt while ($true) {
+        if ((Get-Date) -gt ($attemptStartTime + $AttemptDuration)) {
+            $exceptionMessage = 'The VM "{0}" did not ready the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
+            $exceptionMessage | Write-ScriptLog -Level Error
+            throw $exceptionMessage
+        }
+
+        'Waiting for the VM "{0}" to be ready...' -f $VMName | Write-ScriptLog
+        Start-Sleep -Seconds $AttemptIntervalSeconds
+
+        # Check the VM state.
+        $vmState = (Get-VM -VMName $VMName).State
+        'The VM "{0}" is in the "{1}" state.' -f $VMName, $vmState | Write-ScriptLog
+        if ($vmState -eq 'Off') {
+            Start-VMWithRety -VMName $VMName
+            continue attempt
+        }
+        if ($vmState -ne 'Running') {
+            continue attempt
+        }
+
+        # Check the integration services status of the VM.
+        $serviceNames = @('Heartbeat', 'Shutdown')
+        foreach ($serviceName in $serviceNames) {
+            $serviceStatus = (Get-VMIntegrationService -VMName $VMName -Name $serviceName).PrimaryOperationalStatus
+            'The {0} service status of the VM "{1}" is "{2}".' -f $serviceName, $VMName, $serviceStatus | Write-ScriptLog
+            if ($serviceStatus -ne 'Ok') {
+                continue attempt
+            }
+        }
+
+        # Check the LLMNR name resolution of the VM.
+        $result = Resolve-DnsName -Name $VMName -Type A -LlmnrOnly -ErrorAction Ignore -Verbose:$false
+        if ($result -eq $null) {
+            'The name "{0}" couldn''t resolve by LLMNR.' -f $VMName | Write-ScriptLog
+            continue attempt
+        }
+        # Check the PowerShell Direct availability on the VM.
+        try {
+            $result = Invoke-Command -VMName $VMName -Credential $Credential -ScriptBlock { 'ready' } -ErrorAction Stop
+            'Invoke a command via PowerShell Direct on the VM "{0}" returns "{1}".' -f $VMName, $result | Write-ScriptLog
+            if ($result -eq 'ready') {
+                break attempt
+            }
+        }
+        catch {
+            $er = $_
+
+            # The VM may have restarted while PowerShell Direct was running.
+            if (($er.Exception -is [System.Management.Automation.Remoting.PSRemotingTransportException]) -and ($er.Exception.Message -like '*The Hyper-V socket target process has ended.*')) {
+                'The VM "{0}" may have restarted while PowerShell Direct was running. Wait for the guest operating system to be ready.' -f $VMName | Write-ScriptLog
+            }
+            else {
+                '{0} (ExceptionMessage: {1} | Exception: {2} | FullyQualifiedErrorId: {3} | CategoryInfo: {4} | ErrorDetailsMessage: {5})' -f @(
+                    ('PowerShell Direct is not ready on the VM "{0}".' -f $VMName),
+                    $er.Exception.Message,
+                    $er.Exception.GetType().FullName,
+                    $er.FullyQualifiedErrorId,
+                    $er.CategoryInfo.ToString(),
+                    $er.ErrorDetails.Message
+                ) | Write-ScriptLog
+            }
+            continue attempt
+        }
+    }
 }
 
 function Stop-VMSurely {
@@ -1632,9 +1698,10 @@ $exportFunctions = @(
     'New-RegistryKey',
     'Format-HciNodeName',
     'Invoke-VHDSpecialization',
-    'Start-VMSurely',
     'Stop-VMSurely',
     'Wait-PowerShellDirectReady',
+    'Start-VMWithRety',
+    'Wait-VMReady',
     'Block-AddsDomainOperation',
     'Unblock-AddsDomainOperation',
     'Wait-AddsDcDeploymentCompletion',
