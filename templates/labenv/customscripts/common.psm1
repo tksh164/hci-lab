@@ -775,7 +775,7 @@ function CreateWaitHandleForSerialization {
     )
 }
 
-function Start-VMSurely {
+function Start-VMWithRety {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
@@ -788,156 +788,162 @@ function Start-VMSurely {
         [ValidateRange(0, 3600)]
         [int] $AttemptIntervalSeconds = 5
     )
-
-    # Start the VM.
-    $isVMStarted = $false
-    $vmStartTime = Get-Date
-    while ((Get-Date) -lt ($vmStartTime + $AttemptDuration)) {
+    
+    $attemptStartTime = Get-Date
+    while ($true) {
         try {
-            'Start the VM "{0}".' -f $VMName | Write-ScriptLog
+            'Attempting to start the VM "{0}".' -f $VMName | Write-ScriptLog
             $vm = Start-VM -Name $VMName -Passthru -ErrorAction Stop
             if ($vm -ne $null) {
                 'The VM "{0}" is started.' -f $VMName | Write-ScriptLog
-                $isVMStarted = $true
                 break
             }
         }
         catch {
-            # NOTE: In sometimes, we need retry to waiting for unmount the VHD.
             New-ExceptionMessage -ErrorRecord $_ -AsHandled | Write-ScriptLog -Level Warning
-            Start-Sleep -Seconds $AttemptIntervalSeconds
         }
-    }
-
-    if (-not $isVMStarted) {
-        $exceptionMessage = 'The VM "{0}" was not start in the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
-        $exceptionMessage | Write-ScriptLog -Level Error
-        throw $exceptionMessage
-    }
-
-    # Wait for the VM heartbeat service ready.
-    $heartbeatProbingStartTime = Get-Date
-    while ((Get-Date) -lt ($heartbeatProbingStartTime + $AttemptDuration)) {
-        $heartbeatVmis = Get-VMIntegrationService -VMName $VMName -Name 'Heartbeat'
-        if ($heartbeatVmis.PrimaryOperationalStatus -eq 'Ok') {
-            'The heartbeat service on the VM "{0}" is ready.' -f $VMName | Write-ScriptLog
-            return
-        }
-        'The heartbeat service on the VM "{0}" is not ready yet.' -f $VMName | Write-ScriptLog
         Start-Sleep -Seconds $AttemptIntervalSeconds
-    }
 
-    $exceptionMessage = 'The heartbeat service on the VM "{0}" was not ready in the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
-    $exceptionMessage | Write-ScriptLog -Level Error
-    throw $exceptionMessage
+        if ((Get-Date) -gt ($attemptStartTime + $AttemptDuration)) {
+            $exceptionMessage = 'The VM "{0}" was not start in the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
+            $exceptionMessage | Write-ScriptLog -Level Error
+            throw $exceptionMessage
+        }
+    }
 }
 
-function Stop-VMSurely {
+function Stop-VMWithRety {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
         [string] $VMName,
 
         [Parameter(Mandatory = $false)]
-        [TimeSpan] $AttemptDuration = (New-TimeSpan -Minutes 5),
+        [TimeSpan] $AttemptDuration = (New-TimeSpan -Minutes 10),
 
         [Parameter(Mandatory = $false)]
         [ValidateRange(0, 3600)]
         [int] $AttemptIntervalSeconds = 5
     )
 
-    'Stop the VM "{0}".' -f $VMName | Write-ScriptLog
-    $isStopVMInitiated = $false
-    $isGuestOsRebooted = $false
-    $attemptStopVMStartTime = Get-Date
-    while ((Get-Date) -lt ($attemptStopVMStartTime + $AttemptDuration)) {
+    $attemptStartTime = Get-Date
+    while ($true) {
         try {
             Stop-VM -Name $VMName
             'Stop the VM "{0}" was initiated.' -f $VMName | Write-ScriptLog
-            $isStopVMInitiated = $true
             break
         }
         catch {
             New-ExceptionMessage -ErrorRecord $_ -AsHandled | Write-ScriptLog -Level Warning
 
-            # A system shutdown has already been scheduled.
-            if (($_.Exception -is [Microsoft.HyperV.PowerShell.VirtualizationException]) -and ($_.Exception.Message -like '*0x800704a6*')) {
-                'A system shutdown has already been scheduled.' -f $VMName | Write-ScriptLog
-                $isGuestOsRebooted = $true
-                $isStopVMInitiated = $true
-                break
+            if ($_.Exception -is [Microsoft.HyperV.PowerShell.VirtualizationException]) {
+                # A system shutdown is in progress. (0x8007045b)
+                # A system shutdown has already been scheduled. (0x800704a6)
+                $_.Exception.Message | Write-ScriptLog
+
+                # Wait for the system shutdown to complete before retrying.
+                $savedUptime = (Get-VM -Name $VMName).Uptime
+                $shutdownProbeIntervalSeconds = [int] $savedUptime.TotalSeconds / 2
+                while ($true) {
+                    # The current uptime less than the saved uptime indicates that the VM has shutdown.
+                    $currentUptime = (Get-VM -Name $VMName).Uptime
+                    'Waiting for shutdown on the VM "{0}". Saved uptime: {1}, Current uptime: {2}' -f $VMName, $savedUptime.ToString('hh\:mm\:ss'), $currentUptime.ToString('hh\:mm\:ss') | Write-ScriptLog
+                    if ($currentUptime -lt $savedUptime) {
+                        'The VM "{0}" has shutdown.' -f $VMName | Write-ScriptLog
+                        break
+                    }
+                    Start-Sleep -Seconds $shutdownProbeIntervalSeconds
+                }
             }
         }
         Start-Sleep -Seconds $AttemptIntervalSeconds
 
-        # catch [Microsoft.HyperV.PowerShell.VirtualizationException] {
-        #     # A system shutdown has already been scheduled.
-        #     if ($_.Exception.Message -like '*0x800704a6*') {
-        #         New-ExceptionMessage -ErrorRecord $_ -AsHandled | Write-ScriptLog -Level Warning
-        #         Start-Sleep -Seconds $AttemptIntervalSeconds
-        #     }
-        #     else {
-        #         throw $_
-        #     }
-        # }
+        if ((Get-Date) -gt ($attemptStartTime + $AttemptDuration)) {
+            $exceptionMessage = 'Stop the VM "{0}" could not initiated in the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
+            $exceptionMessage | Write-ScriptLog -Level Error
+            throw $exceptionMessage
+        }
     }
 
-    if (-not $isStopVMInitiated) {
-        $exceptionMessage = 'Stop the VM "{0}" could not initiated in the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
-        $exceptionMessage | Write-ScriptLog -Level Error
-        throw $exceptionMessage
-    }
-
-    # Wait for the VM to turn off.
-    $turnOffProbingStartTime = Get-Date
-    while ((Get-Date) -lt ($turnOffProbingStartTime + $AttemptDuration)) {
-        # Check the VM was turned off.
-        $vm = Get-VM -VMName $VMName
-        if ($vm.State -eq 'Off') {
+    $turnOffCheckStartTime = Get-Date
+    while ($true) {
+        $vmState = (Get-VM -VMName $VMName).State
+        'The VM "{0}" is in the "{1}" state.' -f $VMName, $vmState | Write-ScriptLog
+        if ($vmState -eq 'Off') {
             'The VM "{0}" is stopped.' -f $VMName | Write-ScriptLog
-            return
+            break
         }
-
-        # Check the VM is rebooted if the guest OS is rebooted instead of turning off.
-        if ($isGuestOsRebooted) {
-            $heartbeatVmis = Get-VMIntegrationService -VMName $VMName -Name 'Heartbeat'
-            if ($heartbeatVmis.PrimaryOperationalStatus -ne 'Ok') {
-                'The heartbeat service on the VM "{0}" is not available. It seems rebooted.' -f $VMName | Write-ScriptLog
-                return
-            }
-        }
-
-        'The VM "{0}" is "{1}". Wait for the VM "{0}" to stop.' -f $VMName, $vm.State | Write-ScriptLog
         Start-Sleep -Seconds $AttemptIntervalSeconds
-    }
 
-    $exceptionMessage = 'The VM "{0}" was not stopped in the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
-    $exceptionMessage | Write-ScriptLog -Level Error
-    throw $exceptionMessage
+        if ((Get-Date) -gt ($turnOffCheckStartTime + $AttemptDuration)) {
+            $exceptionMessage = 'The VM "{0}" was not stopped in the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
+            $exceptionMessage | Write-ScriptLog -Level Error
+            throw $exceptionMessage
+        }
+    }
 }
 
-function Wait-PowerShellDirectReady {
+function Wait-VMReady {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
         [string] $VMName,
 
         [Parameter(Mandatory = $true)]
-        [PSCredential] $Credential
+        [PSCredential] $Credential,
+
+        [Parameter(Mandatory = $false)]
+        [TimeSpan] $AttemptDuration = (New-TimeSpan -Minutes 10),
+
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(0, 3600)]
+        [int] $AttemptIntervalSeconds = 10
     )
 
-    # Wait for the guest operating system to be ready before checking PowerShell Direct readiness.
-    Wait-LabVMGuestOperatingSystemReady -VMName $VMName
+    $attemptStartTime = Get-Date
+    :attempt while ($true) {
+        if ((Get-Date) -gt ($attemptStartTime + $AttemptDuration)) {
+            $exceptionMessage = 'The VM "{0}" did not ready the acceptable time ({1}).' -f $VMName, $AttemptDuration.ToString('hh\:mm\:ss')
+            $exceptionMessage | Write-ScriptLog -Level Error
+            throw $exceptionMessage
+        }
 
-    $psdCheckTimeoutSeconds = 300
-    $psdCheckTimeout = [System.DateTime]::Now.AddSeconds($psdCheckTimeoutSeconds)
-    $timeoutRestCount = 0
-    while ($true) {
+        'Waiting for the VM "{0}" to be ready...' -f $VMName | Write-ScriptLog
+        Start-Sleep -Seconds $AttemptIntervalSeconds
+
+        # Check the VM state.
+        $vmState = (Get-VM -VMName $VMName).State
+        'The VM "{0}" is in the "{1}" state.' -f $VMName, $vmState | Write-ScriptLog
+        if ($vmState -eq 'Off') {
+            Start-VMWithRety -VMName $VMName
+            continue attempt
+        }
+        if ($vmState -ne 'Running') {
+            continue attempt
+        }
+
+        # Check the integration services status of the VM.
+        $serviceNames = @('Heartbeat', 'Shutdown')
+        foreach ($serviceName in $serviceNames) {
+            $serviceStatus = (Get-VMIntegrationService -VMName $VMName -Name $serviceName).PrimaryOperationalStatus
+            'The {0} service status of the VM "{1}" is "{2}".' -f $serviceName, $VMName, $serviceStatus | Write-ScriptLog
+            if ($serviceStatus -ne 'Ok') {
+                continue attempt
+            }
+        }
+
+        # Check the LLMNR name resolution of the VM.
+        $result = Resolve-DnsName -Name $VMName -Type A -LlmnrOnly -ErrorAction Ignore -Verbose:$false
+        if ($result -eq $null) {
+            'The name "{0}" couldn''t resolve by LLMNR.' -f $VMName | Write-ScriptLog
+            continue attempt
+        }
+        # Check the PowerShell Direct availability on the VM.
         try {
-            'Wait for PowerShell Direct of the VM "{0}".' -f $VMName | Write-ScriptLog
             $result = Invoke-Command -VMName $VMName -Credential $Credential -ScriptBlock { 'ready' } -ErrorAction Stop
+            'Invoke a command via PowerShell Direct on the VM "{0}" returns "{1}".' -f $VMName, $result | Write-ScriptLog
             if ($result -eq 'ready') {
-                break
+                break attempt
             }
         }
         catch {
@@ -946,134 +952,31 @@ function Wait-PowerShellDirectReady {
             # The VM may have restarted while PowerShell Direct was running.
             if (($er.Exception -is [System.Management.Automation.Remoting.PSRemotingTransportException]) -and ($er.Exception.Message -like '*The Hyper-V socket target process has ended.*')) {
                 'The VM "{0}" may have restarted while PowerShell Direct was running. Wait for the guest operating system to be ready.' -f $VMName | Write-ScriptLog
-                Wait-LabVMGuestOperatingSystemReady -VMName $VMName
-                'Reset the PowerShell Direct checking timeout.' | Write-ScriptLog
-                $psdCheckTimeout = [System.DateTime]::Now.AddSeconds($psdCheckTimeoutSeconds)
-                $timeoutRestCount++
             }
             else {
                 '{0} (ExceptionMessage: {1} | Exception: {2} | FullyQualifiedErrorId: {3} | CategoryInfo: {4} | ErrorDetailsMessage: {5})' -f @(
-                    'Probing PowerShell Direct ready state...',
+                    ('PowerShell Direct is not ready on the VM "{0}".' -f $VMName),
                     $er.Exception.Message,
                     $er.Exception.GetType().FullName,
                     $er.FullyQualifiedErrorId,
                     $er.CategoryInfo.ToString(),
                     $er.ErrorDetails.Message
-                ) | Write-ScriptLog -Level Warning
+                ) | Write-ScriptLog
             }
-        }
-
-        Start-Sleep -Seconds 10
-
-        if ($timeoutRestCount -gt 2) {
-            throw 'PowerShell Direct of the VM "{0}" did not to be ready even reset timeout {1} times.' -f $VMName, $timeoutRestCount
-        }
-
-        if ([System.DateTime]::Now -gt $psdCheckTimeout) {
-            throw 'PowerShell Direct of the VM "{0}" did not to be ready in {1} seconds.' -f $VMName, $psdCheckTimeoutSeconds
+            continue attempt
         }
     }
-    'PowerShell Direct of the VM "{0}" is ready.' -f $VMName | Write-ScriptLog
 }
 
-function Wait-LabVMGuestOperatingSystemReady {
+function Wait-InitialStartupTask {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
-        [string] $VMName
+        [TimeSpan] $WaitDuration
     )
 
-    # Check the VM's state is in the Running state.
-    $vmStateCheckTimeoutSeconds = 60
-    $vmStateCheckTimeout = [System.DateTime]::Now.AddSeconds($vmStateCheckTimeoutSeconds)
-    while ($true) {
-        try {
-            'Check the state of the VM "{0}".' -f $VMName | Write-ScriptLog
-            $vmState = (Get-VM -VMName $VMName).State
-            if ($vmState -eq 'Running') {
-                break
-            }
-        }
-        catch {
-            # NOTE: In a rare case, we need to wait for unmount of the VHD.
-            New-ExceptionMessage -ErrorRecord $_ -AsHandled | Write-ScriptLog -Level Warning
-        }
-
-        Start-Sleep -Seconds 5
-
-        if ([System.DateTime]::Now -gt $vmStateCheckTimeout) {
-            throw 'The VM "{0}" did not reach the Running state in {1} seconds. It is currently in the "{2}" state.' -f $VMName, $vmStateCheckTimeoutSeconds, $vmState
-        }
-    }
-    'The VM "{0}" is in the "{1}" state.' -f $VMName, $vmState | Write-ScriptLog
-
-    # Check the VM integration service status of the VM.
-    Wait-VMIntegrationServiceReady -VMName $VMName -ServiceName 'Heartbeat'
-    Wait-VMIntegrationServiceReady -VMName $VMName -ServiceName 'Shutdown'
-
-    # Check the name resolution by LLMNR.
-    $llmnrCheckTimeoutSeconds = 300
-    $llmnrCheckTimeout = [System.DateTime]::Now.AddSeconds($llmnrCheckTimeoutSeconds)
-    while ($true) {
-        'Check the name resolution by LLMNR of the VM "{0}".' -f $VMName | Write-ScriptLog
-        $result = Resolve-DnsName -Name $VMName -Type A -LlmnrOnly -ErrorAction Ignore
-        if ($result -ne $null) {
-            break
-        }
-
-        Start-Sleep -Seconds 5
-
-        if ([System.DateTime]::Now -gt $llmnrCheckTimeout) {
-            throw 'The VM''s name "{0}" did not resolve in {1} seconds.' -f $VMName, $llmnrCheckTimeoutSeconds
-        }
-    }
-    'Could resolve the VM''s name "{0}" by LLMNR.' -f $VMName | Write-ScriptLog
-
-    # Check the WinRM connectivity of the VM.
-    # $winRmCheckTimeoutSeconds = 300
-    # $winRmCheckTimeout = [System.DateTime]::Now.AddSeconds($winRmCheckTimeoutSeconds)
-    # while ($true) {
-    #     'Check the WinRM connectivity (TCP 5985) of the VM "{0}".' -f $VMName | Write-ScriptLog
-    #     $isTcpTestSucceeded = (Test-NetConnection -ComputerName $VMName -Port 5985).TcpTestSucceeded
-    #     if ($isTcpTestSucceeded) {
-    #         break
-    #     }
-
-    #     Start-Sleep -Seconds 5
-
-    #     if ([System.DateTime]::Now -gt $winRmCheckTimeout) {
-    #         throw 'Did not connect to the VM "{0}" via WinRM port (TCP 5985) in {1} seconds.' -f $VMName, $winRmCheckTimeoutSeconds
-    #     }
-    # }
-    # 'Could connect to the VM "{0}" via WinRM port (TCP 5985).' -f $VMName | Write-ScriptLog
-}
-
-function Wait-VMIntegrationServiceReady {
-    [CmdletBinding()]
-    param (
-        [Parameter(Mandatory = $true)]
-        [string] $VMName,
-
-        [Parameter(Mandatory = $true)]
-        [string] $ServiceName
-    )
-
-    $statusCheckTimeoutSeconds = 300
-    $statusCheckTimeout = [System.DateTime]::Now.AddSeconds($statusCheckTimeoutSeconds)
-    while ($true) {
-        'Check the {0} service status of the VM "{1}".' -f $ServiceName, $VMName | Write-ScriptLog
-        $serviceStatus = (Get-VMIntegrationService -VMName $VMName -Name $ServiceName).PrimaryOperationalStatus
-        if ($serviceStatus -eq 'Ok') {
-            break
-        }
-
-        Start-Sleep -Seconds 5
-
-        if ([System.DateTime]::Now -gt $statusCheckTimeout) {
-            throw 'The {0} service of the VM "{1}" did not reach the Ok status in {2} seconds. It is currently in the "{3}" status.' -f $ServiceName, $VMName, $statusCheckTimeoutSeconds, $serviceStatus
-        }
-    }
-    'The {0} service of the VM "{1}" is the "{2}" status.' -f $ServiceName, $VMName, $serviceStatus | Write-ScriptLog
+    'Wait {0} for the initial startup tasks.' -f $WaitDuration.TOString('hh\:mm\:ss') | Write-ScriptLog
+    Start-Sleep -Seconds $WaitDuration.TotalSeconds
 }
 
 # A sync event name for blocking the AD DS operations.
@@ -1364,6 +1267,7 @@ function Invoke-PSDirectSessionGroundwork {
             [string[]] $ImportModuleInVM
         )
     
+        # Set preferences for the session.
         $ErrorActionPreference = [Management.Automation.ActionPreference]::Stop
         $WarningPreference = [Management.Automation.ActionPreference]::Continue
         $VerbosePreference = [Management.Automation.ActionPreference]::Continue
@@ -1505,7 +1409,10 @@ function Invoke-CommandWithinVM {
     for ($attempt = 0; $attempt -lt $attemptLimit; $attempt++) {
         try {
             $pss = New-PSDirectSession -VMName $VMName -Credential $Credential
+
+            'Invoke the groudwork for the session.' | Write-ScriptLog
             Invoke-PSDirectSessionGroundwork -Session $pss -ImportModuleInVM $ImportModuleInVM
+            'Invoke the groudwork for the session has been completed.' | Write-ScriptLog
 
             # Invoke the script block within the VM.
             $params = @{
@@ -1632,9 +1539,10 @@ $exportFunctions = @(
     'New-RegistryKey',
     'Format-HciNodeName',
     'Invoke-VHDSpecialization',
-    'Start-VMSurely',
-    'Stop-VMSurely',
-    'Wait-PowerShellDirectReady',
+    'Start-VMWithRety',
+    'Stop-VMWithRety',
+    'Wait-VMReady',
+    'Wait-InitialStartupTask',
     'Block-AddsDomainOperation',
     'Unblock-AddsDomainOperation',
     'Wait-AddsDcDeploymentCompletion',

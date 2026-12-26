@@ -438,15 +438,20 @@ try {
     }
     Invoke-VHDSpecialization @params
 
-    Start-VMSurely -VMName $vmConfig.VMName
-
     # Credentials
     $localAdminCredential = New-LogonCredential -DomainFqdn '.' -Password $adminPassword
     $domainAdminCredential = New-LogonCredential -DomainFqdn $labConfig.addsDomain.fqdn -Password $adminPassword
 
-    'Wait for PowerShell Direct to be ready.' | Write-ScriptLog
-    Wait-PowerShellDirectReady -VMName $vmConfig.VMName -Credential $localAdminCredential
-    'PowerShell Direct is ready.' | Write-ScriptLog
+    'Start the VM "{0}".' -f $vmConfig.VMName | Write-ScriptLog
+    Start-VMWithRety -VMName $vmConfig.VMName
+    'Start the VM "{0}" has been completed.' -f $vmConfig.VMName | Write-ScriptLog
+
+    'Wait time for the initial startup task.' | Write-ScriptLog
+    Wait-InitialStartupTask -WaitDuration (New-TimeSpan -Minutes 3)
+
+    'Wait for the VM "{0}" to be ready.' -f $vmConfig.VMName | Write-ScriptLog
+    Wait-VMReady -VMName $vmConfig.VMName -Credential $localAdminCredential
+    'The VM "{0}" is ready.' -f $vmConfig.VMName | Write-ScriptLog
 
     #
     # Guest OS configuration
@@ -645,13 +650,17 @@ try {
     Add-VMToADDomain @params
     'Join the VM to the AD domain has been completed.' | Write-ScriptLog
 
-    # Restart the VM.
-    Stop-VMSurely -VMName $vmConfig.VMName
-    Start-VMSurely -VMName $vmConfig.VMName
+    'Stop the VM "{0}".' -f $vmConfig.VMName | Write-ScriptLog
+    Stop-VMWithRety -VMName $vmConfig.VMName
+    'Stop the VM "{0}" has been completed.' -f $vmConfig.VMName | Write-ScriptLog
 
-    'Wait for the VM to be ready.' | Write-ScriptLog
-    Wait-PowerShellDirectReady -VMName $vmConfig.VMName -Credential $domainAdminCredential
-    'The VM is ready.' | Write-ScriptLog
+    'Start the VM "{0}".' -f $vmConfig.VMName | Write-ScriptLog
+    Start-VMWithRety -VMName $vmConfig.VMName
+    'Start the VM "{0}" has been completed.' -f $vmConfig.VMName | Write-ScriptLog
+
+    'Wait for the VM "{0}" to be ready.' -f $vmConfig.VMName | Write-ScriptLog
+    Wait-VMReady -VMName $vmConfig.VMName -Credential $domainAdminCredential
+    'The VM "{0}" is ready.' -f $vmConfig.VMName | Write-ScriptLog
 
     if ($labConfig.addsDC.shouldPrepareAddsForAzureLocal) {
         'Create Active Directory objects for Azure Local.' | Write-ScriptLog
