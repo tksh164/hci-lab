@@ -219,8 +219,11 @@ try {
     Start-VMWithRety -VMName $vmConfig.VMName
     'Start the VM "{0}" has been completed.' -f $vmConfig.VMName | Write-ScriptLog
 
+    'Wait time for the initial startup task.' | Write-ScriptLog
+    Wait-InitialStartupTask -WaitDuration (New-TimeSpan -Minutes 1)
+
     'Wait for the VM "{0}" to be ready.' -f $vmConfig.VMName | Write-ScriptLog
-    Wait-VMReady -VMName $vmConfig.VMName -Credential $localAdminCredential -AttemptIntervalSeconds 10
+    Wait-VMReady -VMName $vmConfig.VMName -Credential $localAdminCredential
     'The VM "{0}" is ready.' -f $vmConfig.VMName | Write-ScriptLog
 
     #

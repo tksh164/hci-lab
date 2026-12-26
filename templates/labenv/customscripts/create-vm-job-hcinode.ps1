@@ -262,7 +262,36 @@ function Get-WindowsFeatureToInstall {
     return $featureNames
 }
 
-function Wait-BootstrapServices {
+function Wait-VMTaskWithReboot {
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true)]
+        [string] $VMName,
+
+        [Parameter(Mandatory = $true)]
+        [TimeSpan] $WaitDuration,
+
+        [Parameter(Mandatory = $true)]
+        [ValidateRange(0, 3600)]
+        [int] $AttemptIntervalSeconds
+    )
+
+    'Wait {0} for the task with reboot within the VM "{1}".' -f $WaitDuration.TOString('hh\:mm\:ss'), $VMName | Write-ScriptLog
+    Start-Sleep -Seconds $WaitDuration.TotalSeconds
+
+    while ($true) {
+        # The current uptime less than the wait duration indicates that the VM has rebooted.
+        $currentUptime = (Get-VM -Name $VMName).Uptime
+        'Waiting for reboot on the VM "{0}". Current uptime: {1}' -f $VMName, $currentUptime.ToString('hh\:mm\:ss') | Write-ScriptLog
+        if ($currentUptime -lt $WaitDuration) {
+            'The VM "{0}" has reboot.' -f $VMName | Write-ScriptLog
+            break
+        }
+        Start-Sleep -Seconds $AttemptIntervalSeconds
+    }
+}
+
+function Wait-BootstrapServicesReady {
     [CmdletBinding()]
     param (
         [Parameter(Mandatory = $true)]
@@ -272,40 +301,38 @@ function Wait-BootstrapServices {
         [PSCredential] $Credential,
 
         [Parameter(Mandatory = $false)]
-        [ValidateRange(0, 3600)]
-        [int] $RetryTimeoutSeconds = 600,
+        [TimeSpan] $AttemptDuration = (New-TimeSpan -Minutes 5),
 
         [Parameter(Mandatory = $false)]
         [ValidateRange(0, 3600)]
-        [int] $RetryIntervalSeconds = 30,
-
-        [Parameter(Mandatory = $false)]
-        [ValidateRange(0, 3600)]
-        [int] $LoggingIntervalSeconds = 60
+        [int] $AttemptIntervalSeconds = 10
     )
 
-    $startTime = Get-Date
-    $endTime = $startTime.AddSeconds($RetryTimeoutSeconds)
-
-    while ((Get-Date) -lt $endTime) {
+    $attemptStartTime = Get-Date
+    while ($true) {
         try {
+            'Check the Bootstrap services availability on the VM "{0}".' -f $VMName | Write-ScriptLog
             $params = @{
                 VMName      = $VMName
                 Credential  = $Credential
                 ScriptBlock = {
-                    ((Get-Service -Name 'BootstrapManagementService').Status -eq 'Running') -and
-                    ((Get-Service -Name 'BootstrapRestService').Status -eq 'Running')
+                    [PSCustomObject] @{
+                        'BootstrapManagementService' = (Get-Service -Name 'BootstrapManagementService').Status.ToString()
+                        'BootstrapRestService'       = (Get-Service -Name 'BootstrapRestService').Status.ToString()
+                    }
                 }
                 ErrorAction = [Management.Automation.ActionPreference]::Stop
             }
-            if ((Invoke-Command @params)) {
-                'The Bootstrap services are ready on the VM.' | Write-ScriptLog
-                return
+            $result = Invoke-Command @params
+            'BootstrapManagementService: {0}, BootstrapRestService: {1}.' -f $result.BootstrapManagementService, $result.BootstrapRestService | Write-ScriptLog
+            if (($result.BootstrapManagementService -eq 'Running') -and ($result.BootstrapRestService -eq 'Running')) {
+                'The Bootstrap services are ready on the VM "{0}".' -f $VMName | Write-ScriptLog
+                break
             }
         }
         catch {
             '{0} (ExceptionMessage: {1} | Exception: {2} | FullyQualifiedErrorId: {3} | CategoryInfo: {4} | ErrorDetailsMessage: {5})' -f @(
-                'Checking the Bootstrap services status...',
+                'Checking the Bootstrap services availability...',
                 $_.Exception.Message,
                 $_.Exception.GetType().FullName,
                 $_.FullyQualifiedErrorId,
@@ -313,15 +340,68 @@ function Wait-BootstrapServices {
                 $_.ErrorDetails.Message
             ) | Write-ScriptLog -Level Warning
         }
+        Start-Sleep -Seconds $AttemptIntervalSeconds
 
-        Start-Sleep -Seconds $RetryIntervalSeconds
-        $elapsedSeconds = [int] ((Get-Date) - $startTime).TotalSeconds
-        if (($elapsedSeconds % $LoggingIntervalSeconds) -eq 0) {
-            '{0} seconds elapsed.' -f $elapsedSeconds | Write-ScriptLog
+        if ((Get-Date) -gt ($attemptStartTime + $AttemptDuration)) {
+            $exceptionMessage = 'The Bootstrap services did not enter the running state in acceptable time ({0}).' -f $AttemptDuration.ToString('hh\:mm\:ss')
+            $exceptionMessage | Write-ScriptLog -Level Error
+            throw $exceptionMessage
         }
     }
+}
 
-    throw 'The Bootstrap services did not enter the running state in {0} seconds.' -f $RetryTimeoutSeconds
+function Wait-ManagementServiceConnectivityReady {
+    [CmdletBinding()]
+    param (
+        [Parameter(Mandatory = $true)]
+        [string] $VMIPAddress,
+
+        [Parameter(Mandatory = $false)]
+        [TimeSpan] $AttemptDuration = (New-TimeSpan -Minutes 5),
+
+        [Parameter(Mandatory = $false)]
+        [ValidateRange(0, 3600)]
+        [int] $AttemptIntervalSeconds = 10
+    )
+
+    $MANAGEMENT_SERVICE_LISTEN_PORT = 9099
+    $CONNECTION_TIMEOUT_MS = 2000
+
+    $attemptStartTime = Get-Date
+    while ($true) {
+        try {
+            'Check the Microsoft.Azure.Edge.Bootstrap.ManagementService connectivity on the "{0}".' -f $VMIPAddress | Write-ScriptLog
+            $tcpClient = [System.Net.Sockets.TcpClient]::new()
+            try {
+                $isConnected = $tcpClient.ConnectAsync($VMIPAddress, $MANAGEMENT_SERVICE_LISTEN_PORT).Wait($CONNECTION_TIMEOUT_MS)
+                $resultText = if ($isConnected) { 'Connected' } else { 'Not connected' }
+                'Microsoft.Azure.Edge.Bootstrap.ManagementService: {0}' -f $resultText | Write-ScriptLog
+                if ($isConnected) {
+                    break
+                }
+            }
+            finally {
+                $tcpClient.Dispose()
+            }
+        }
+        catch {
+            '{0} (ExceptionMessage: {1} | Exception: {2} | FullyQualifiedErrorId: {3} | CategoryInfo: {4} | ErrorDetailsMessage: {5})' -f @(
+                'Checking the Microsoft.Azure.Edge.Bootstrap.ManagementService connectivity...',
+                $_.Exception.Message,
+                $_.Exception.GetType().FullName,
+                $_.FullyQualifiedErrorId,
+                $_.CategoryInfo.ToString(),
+                $_.ErrorDetails.Message
+            ) | Write-ScriptLog -Level Warning
+        }
+        Start-Sleep -Seconds $AttemptIntervalSeconds
+
+        if ((Get-Date) -gt ($attemptStartTime + $AttemptDuration)) {
+            $exceptionMessage = 'Could not connect to the Microsoft.Azure.Edge.Bootstrap.ManagementService within acceptable time ({0}).' -f $AttemptDuration.ToString('hh\:mm\:ss')
+            $exceptionMessage | Write-ScriptLog -Level Error
+            throw $exceptionMessage
+        }
+    }
 }
 
 function Invoke-AzureLocalScheduledTask {
@@ -514,24 +594,21 @@ try {
     Start-VMWithRety -VMName $vmConfig.VMName
     'Start the VM "{0}" has been completed.' -f $vmConfig.VMName | Write-ScriptLog
 
-    # NOTE: The VM automatically restarts at some point between after the VM started and before PowerShell Direct is ready.
-    'Wait for the VM "{0}" to be ready.' -f $vmConfig.VMName | Write-ScriptLog
-    Wait-VMReady -VMName $vmConfig.VMName -Credential $localAdminCredential -AttemptIntervalSeconds 45
-    'The VM "{0}" is ready.' -f $vmConfig.VMName | Write-ScriptLog
-
     if ($labNodeConfig.isAzureLocalDeployment) {
-        'Wait for the Bootstrap services to be available.' | Write-ScriptLog
-        Wait-BootstrapServices -VMName $vmConfig.VMName -Credential $localAdminCredential
-        'The Bootstrap services are available.' | Write-ScriptLog
+        'Wait time for the 1st initial startup task.' | Write-ScriptLog
+        Wait-VMTaskWithReboot -VMName $vmConfig.VMName -WaitDuration (New-TimeSpan -Minutes 2) -AttemptIntervalSeconds 30
 
-        # NOTE: The VM automatically restarts at some point after the Bootstrap services are available.
-        'A buffer time to wait for the VM to start restarting.' | Write-ScriptLog
-        Start-Sleep -Seconds 60
-
-        'Wait for PowerShell Direct to be ready.' | Write-ScriptLog
-        Wait-PowerShellDirectReady -VMName $vmConfig.VMName -Credential $localAdminCredential
-        'PowerShell Direct is ready.' | Write-ScriptLog
+        'Wait time for the 2nd initial startup task.' | Write-ScriptLog
+        Wait-VMTaskWithReboot -VMName $vmConfig.VMName -WaitDuration (New-TimeSpan -Minutes 6) -AttemptIntervalSeconds 30
     }
+    else {
+        'Wait time for the initial startup task.' | Write-ScriptLog
+        Wait-InitialStartupTask -WaitDuration (New-TimeSpan -Minutes 4)
+    }
+
+    'Wait for the VM "{0}" to be ready.' -f $vmConfig.VMName | Write-ScriptLog
+    Wait-VMReady -VMName $vmConfig.VMName -Credential $localAdminCredential
+    'The VM "{0}" is ready.' -f $vmConfig.VMName | Write-ScriptLog
 
     #
     # Guest OS configuration
@@ -871,6 +948,7 @@ try {
         'Join the VM to the AD domain has been completed.' | Write-ScriptLog
     }
 
+    # NOTE: In some cases, the update process may block the stop operation.
     'Stop the VM "{0}".' -f $vmConfig.VMName | Write-ScriptLog
     Stop-VMWithRety -VMName $vmConfig.VMName
     'Stop the VM "{0}" has been completed.' -f $vmConfig.VMName | Write-ScriptLog
@@ -886,6 +964,16 @@ try {
     }
     Wait-VMReady @params
     'The VM "{0}" is ready.' -f $vmConfig.VMName | Write-ScriptLog
+
+    if ($labNodeConfig.isAzureLocalDeployment) {
+        'Wait for the Bootstrap services to be available.' | Write-ScriptLog
+        Wait-BootstrapServicesReady -VMName $vmConfig.VMName -Credential $localAdminCredential
+        'The Bootstrap services are available.' | Write-ScriptLog
+
+        'Wait for the Management Service connectivity to be available.' | Write-ScriptLog
+        Wait-ManagementServiceConnectivityReady -VMIPAddress $vmConfig.NetAdapters.Management.IPAddress
+        'The Management Service connectivity is available.' | Write-ScriptLog
+    }
 
     'This script has been completed all tasks.' | Write-ScriptLog
 }
