@@ -253,7 +253,7 @@ function Install-ConfiguratorAppForAzureLocal {
         [string] $ConfigAppSetupFilePath,
 
         [Parameter(Mandatory = $true)]
-        [string] $DotNetDesktopRuntimeSetupFilePath
+        [string] $DotNetRuntimeSetupFilePath
     )
 
     'Create a temporary folder within the VM.' | Write-ScriptLog
@@ -288,10 +288,10 @@ function Install-ConfiguratorAppForAzureLocal {
     $params = @{
         VMName              = $VMNameToInvoke
         Credential          = $CredentialToInvoke
-        SourceFilePath      = $DotNetDesktopRuntimeSetupFilePath
+        SourceFilePath      = $DotNetRuntimeSetupFilePath
         DestinationPathInVM = $workFolderPathInVM
     }
-    $dotNetDesktopRuntimeSetupFilePathInVM = Copy-FileIntoVM @params
+    $dotNetRuntimeSetupFilePathInVM = Copy-FileIntoVM @params
     'Copy the .NET Desktop Runtime setup file into the VM has been completed.' | Write-ScriptLog
 
     'Execute the Configurator App setup within the VM.' | Write-ScriptLog
@@ -311,13 +311,13 @@ function Install-ConfiguratorAppForAzureLocal {
     }
     'Setup the Configurator App within the VM has been completed.' | Write-ScriptLog
 
-    'Setup the .NET Desktop Runtime within the VM.' | Write-ScriptLog
+    'Setup the .NET Runtime within the VM.' | Write-ScriptLog
     $params = @{
         VMName               = $VMNameToInvoke
         Credential           = $CredentialToInvoke
         ImportModuleInVM     = $ModuleNamesToInvoke
         ScriptBlockParamList = @(
-            $dotNetDesktopRuntimeSetupFilePathInVM,
+            $dotNetRuntimeSetupFilePathInVM,
             ([System.IO.Path]::Combine($workFolderPathInVM, 'dotnet-runtime-setup.log'))
         )
     }
@@ -351,10 +351,10 @@ function Install-ConfiguratorAppForAzureLocal {
             'UserProcessorTime'
         ) | Out-String | Write-ScriptLog
         if ($result.ExitCode -ne 0) {
-            throw 'The .NET Desktop Runtime setup failed with exit code {0}.' -f $result.ExitCode
+            throw 'The .NET Runtime setup failed with exit code {0}.' -f $result.ExitCode
         }
     }
-    'Setup the .NET Desktop Runtime within the VM has been completed.' | Write-ScriptLog
+    'Setup the .NET Runtime within the VM has been completed.' | Write-ScriptLog
 }
 
 try {
@@ -681,11 +681,11 @@ try {
     if ($labConfig.wac.shouldInstallConfigAppForAzureLocal) {
         'Install the Configurator App for Azure Local within the VM.' | Write-ScriptLog
         $params = @{
-            VMNameToInvoke                    = $vmConfig.VMName
-            CredentialToInvoke                = $domainAdminCredential
-            ModuleNamesToInvoke               = $moduleFilePathsWithinVM
-            ConfigAppSetupFilePath            = $jobParams.ConfigAppSetupFilePath
-            DotNetDesktopRuntimeSetupFilePath = $jobParams.DotNetDesktopRuntimeSetupFilePath
+            VMNameToInvoke             = $vmConfig.VMName
+            CredentialToInvoke         = $domainAdminCredential
+            ModuleNamesToInvoke        = $moduleFilePathsWithinVM
+            ConfigAppSetupFilePath     = $jobParams.ConfigAppSetupFilePath
+            DotNetRuntimeSetupFilePath = $jobParams.DotNetRuntimeSetupFilePath
         }
         Install-ConfiguratorAppForAzureLocal @params
         'Install the Configurator App for Azure Local within the VM has been completed.' | Write-ScriptLog
