@@ -64,9 +64,9 @@ try {
             LogFileName       = 'create-vm-job-workbox'
             LogContext        = $labConfig.wac.vmName
             JobParamsJson     = (@{
-                BaseVhdFilePath                   = Get-VhdFilePath -MaterialInventory $materialInventory -Sku ([HciLab.OSSku]::WindowsServer2025) -Language $labConfig.guestOS.culture -ImageIndex ([int]([HciLab.OSImageIndex]::WSDatacenterDesktopExperience))
-                ConfigAppSetupFilePath            = if ($labConfig.wac.shouldInstallConfigAppForAzureLocal) { $materialInventory.File.configuratorApp.Path } else { '' }
-                DotNetDesktopRuntimeSetupFilePath = if ($labConfig.wac.shouldInstallConfigAppForAzureLocal) { $materialInventory.File.dotNet9DesktopRuntime.Path } else { '' }
+                BaseVhdFilePath            = Get-VhdFilePath -MaterialInventory $materialInventory -Sku ([HciLab.OSSku]::WindowsServer2025) -Language $labConfig.guestOS.culture -ImageIndex ([int]([HciLab.OSImageIndex]::WSDatacenterDesktopExperience))
+                ConfigAppSetupFilePath     = if ($labConfig.wac.shouldInstallConfigAppForAzureLocal) { $materialInventory.File.configuratorApp.Path } else { '' }
+                DotNetRuntimeSetupFilePath = if ($labConfig.wac.shouldInstallConfigAppForAzureLocal) { $materialInventory.File.dotNetRuntime.Path } else { '' }
             } | ConvertTo-Json -Compress -Depth 5)
         }
     )

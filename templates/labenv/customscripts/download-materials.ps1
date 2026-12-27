@@ -220,15 +220,15 @@ function New-DownloadMaterialSpecList {
             InventoryKey     = 'configuratorApp'
         }
 
-        # .NET Desktop Runtime (Dependency of Configurator App)
+        # .NET Runtime (Dependency of Configurator App)
         $materialInfoList += [PSCustomObject] @{
             # Common properties
             Type             = 'file'
-            Url              = $MaterialMetadata.dotNet9DesktopRuntime.url
+            Url              = $MaterialMetadata.dotNetRuntime.url
             OutputFolderPath = $LabConfig.labHost.folderPath.temp
-            FileName         = $MaterialMetadata.dotNet9DesktopRuntime.fileName
+            FileName         = $MaterialMetadata.dotNetRuntime.fileName
             # Additional properties
-            InventoryKey     = 'dotNet9DesktopRuntime'
+            InventoryKey     = 'dotNetRuntime'
         }
     }
 
