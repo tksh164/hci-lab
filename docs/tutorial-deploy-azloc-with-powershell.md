@@ -1,4 +1,4 @@
-# Tutorial: Deploy Azure Local with PowerShell using Azure Local Lab
+# Tutorial: Deploy Azure Local using PowerShell with Azure Local Lab
 
 > **Note:** This tutorial is based on Azure Local 2605.
 
