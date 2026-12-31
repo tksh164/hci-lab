@@ -1,4 +1,4 @@
-# Tutorial: Deploy Azure Local with PowerShell using Azure Local Lab
+# Tutorial: Deploy Azure Local using Configurator App with Azure Local Lab
 
 > **Note:** This tutorial is based on Azure Local 2605.
 
@@ -160,131 +160,66 @@ This step covers [Step 4: Set up subscription permissions](https://learn.microso
 
 > **Tip:** Actually, for this tutorial, you need to configure only the **Azure Stack HCI Administrator** role if you have the **Owner** role of the Azure subscription.
 
-## 3. Register Azure Local machines with Azure Arc using PowerShell
+## 3. Register Azure Local machines with Azure Arc using Configurator app
 
 This step covers [Step 5A: Register Azure Local machines with Azure Arc, without using the Arc gateway](https://learn.microsoft.com/azure/azure-local/deploy/deployment-without-azure-arc-gateway).
 
-1. You need to allow Remote Desktop access to your lab host Azure VM from your local machine. You can do this by [Enable just-in-time access](https://learn.microsoft.com/azure/defender-for-cloud/enable-just-in-time-access) or [add an inbound security rule to the Network Security Group](https://learn.microsoft.com/azure/virtual-network/tutorial-filter-network-traffic?tabs=portal#create-security-rules). The recommended way is using JIT VM access.
+1. You need to allow Remote Desktop access to your lab host Azure VM from your local machine. You can do this by [enabling JIT VM access](https://learn.microsoft.com/azure/defender-for-cloud/enable-just-in-time-access) or [adding an inbound security rule in the Network Security Group](https://learn.microsoft.com/azure/virtual-network/tutorial-filter-network-traffic?tabs=portal#create-security-rules). The recommended way is using JIT VM access.
 
-2. Connect to your lab host Azure VM by using your preferred Remote Desktop client. To connect, use the credentials you specified in **1. Deploy Azure Local Lab environment**.
+2. Connect to your lab host Azure VM using your favorite Remote Desktop client. To connect, use the credentials that you specified in **1. Deploy Azure Local Lab environment**.
 
-3. Connect to your Azure Local machine via PowerShell remote session with the local administrator credentials. The password is the one you specified as the password of the Administrator account in **1. Deploy Azure Local Lab environment**.
+3. Open the Hyper-V Manager located on the desktop and connect to **workbox**.
 
-    ```powershell
-    $cred = Get-Credential -UserName 'Administrator' -Message 'Enter the local administrator password.'
-    Enter-PSSession -VMName 'machine01' -credential $cred
-    ```
+4. Sign into **workbox** using the domain administrator credentials. That is `LAB\Administrator` in this tutorial. The password is the one you specified as the password of the Administrator account in **1. Deploy Azure Local Lab environment**.
 
-4. Run the following commands in the PowerShell remote session to registering your Azure Local machine to Azure as an Arc Machine.
+5. Launch **Configurator App** from the Start menu. You can find **Configurator App** in the list of all apps.
 
-    ```powershell
-    # Define the tenant you will use to register your machine as Arc Machine.
-    $tenantId = 'YourTenantID'
+6. Connect a machine in Configurator App.
 
-    # Define the subscription where you want to register your machine as Arc Machine.
-    $subscriptionId = 'YourSubscriptionID'
+    - Machine name: machine01
+    - Sign in (Username): Administrator
+    - Enter password: The password is the one you specified as the password of the Administrator account in **1. Deploy Azure Local Lab environment**.
+    - Security alert: Click **Accept**
 
-    # Define the resource group where you want to register your machine as Arc Machine.
-    $resourceGroup = 'YourResourceGroupName'
+7. Wait for the prerequisites check to finish. All items should show a skipped status. Then, click **Configure device** to start the configuration.
 
-    # Define the region to use to register your machine as Arc Machine.
-    # Do not use spaces or capital letters when defining region.
-    $region = 'japaneast'
+8. In the **Basics** step, click **Edit network settings** and select **Management** if it is not already selected as a network interface, then click **Apply**. After that click **Next**.
 
-    # Invoke the registration.
-    $params = @{
-        TenantID       = $tenantId
-        SubscriptionID = $subscriptionId
-        ResourceGroup  = $resourceGroup
-        Region         = $region
-        Cloud          = 'AzureCloud'
-    }
-    Invoke-AzStackHciArcInitialization @params
-    ```
+    **Network settings:**
 
-5. The Invoke-AzStackHciArcInitialization cmdlet shows a device code for authenticate to register the machine as an Arc Machine. Enter the code and complete authentication on [https://login.microsoft.com/device](https://login.microsoft.com/device) by using any device.
+    - Interface: Management
+    - Allocation: Static
+    - IP address: 172.16.0.11
+    - Subnet: 255.255.255.0
+    - Gateway: 172.16.0.1
 
-    ```powershell
-    WARNING:
-    To sign in, open https://login.microsoft.com/device and enter code: XXXXXXXXX
-    ```
+    **DNS server:**
 
-6. After authentication completes, the Invoke-AzStackHciArcInitialization cmdlet may show availale solution updates. Select the latest solution update and continue with it. The zero-day solution update installation will download selected solution update and apply it. The installation process takes about 2 hours. The machine reboots a few times during the solution update installation.
+    - Assignment: Custom
+    - DNS: 172.16.0.2
 
-    If no solution update is available, the cmdlet starts Azure Arc registration. In this case, skip remaining steps and go to step 12.
+    **Additional details:**
 
-    ```powershell
-    Checking for available updates...
+    - Remote desktop: Disabled
+    - Connectivity: Public endpoint
+    - Time zone: UTC
+    - Time server: time.windows.com
+    - Hostname: MACHINE01
 
-    Available solution updates:
-    1. Azure Local Version 2611 - Solution Version: 12.2611.1004.13
-    2. Azure Local Version 2611 - Solution Version: 12.2611.1004.12
-    3. Azure Local Version 2611 - Solution Version: 12.2611.1004.10
-    4. Azure Local Version 2610 - Solution Version: 12.2610.1004.59
-    5. Azure Local Version 2610 - Solution Version: 12.2610.1004.57
-    6. Azure Local Version 2610 - Solution Version: 12.2610.1004.41
+9. In the **Arc agent setup** step, enter the following information then click **Next**. Do not use the **Log in to Azure** button in this tutorial.
 
-    Please select an update option (1-6): 1
-    ```
+    - Cloud type: Azure
+    - Subscription: The subscription ID to create an Arc Machine resource of the machine. In this tutorial, enter the subscription ID that you specified in **1. Deploy Azure Local Lab environment**.
+    - Resource group: The resource group name to create an Arc Machine resource of the machine. In this tutorial, enter the resource group name that you specified in **1. Deploy Azure Local Lab environment**.
+    - Region: The region to create an Arc Machine resource of the machine such as **japaneast**. In this tutorial, enter the region that you specified in **1. Deploy Azure Local Lab environment**.
+    - Tenant ID: Optional, but we recommend entering the tenant ID, especially if the user who registers the machine as an Arc Machine belongs to multiple tenants.
+    - Arc gateway ID: Specify the Arc gateway's resource ID if you use Arc gateway. Leave empty in this tutorial.
 
-7. The PowerShell remote session ends with the following error message when the machine restarts.
+10. In the **Review and apply** step, review the configuration details and click **Done**.
 
-    ```powershell
-    The background process reported an error with the following message: "The Hyper-V socket target process has ended.".
-        + CategoryInfo          : ResourceUnavailable: (:) [], ParentContainsErrorRecordException
-        + FullyQualifiedErrorId : System.Management.Automation.Remoting.PSRemotingDataStructureException
-    ```
+11. In the **Configuration status** page, wait for the device code to be shown to register the machine as an Arc Machine. Enter the code and complete authentication on [https://login.microsoft.com/device](https://login.microsoft.com/device) from any device.
 
-8. Open the machine's console by running the following command to access machine's console. Close the Enhanced Session settings window by selecting the X button in the upport-right corner if that window shows.
-
-    ```powershell
-    vmconnect localhost machine01
-    ```
-
-9. Watch the machine's console and wait for completion of the solution update installation. After the solution update installation is complete, the machine's console displays `Press Ctrl-Alt-Del to unlock`.
-
-10. Reconnect to the machine via a PowerShell remote session.
-
-    ```powershell
-    $cred = Get-Credential -UserName 'Administrator' -Message 'Enter the local administrator password.'
-    Enter-PSSession -VMName 'machine01' -credential $cred
-    ```
-
-11. Run the same command again in the PowerShell remote session. The Invoke-AzStackHciArcInitialization cmdlet requires you to authentication again. Also, the cmdlet displays solution update selection, and select the latest solution update again. But the solution update is not applicable at this time because the machine already up to date. Azure Arc registration will be complete by this command.
-
-
-    ```powershell
-    # Define the tenant you will use to register your machine as Arc Machine.
-    $tenantId = 'YourTenantID'
-
-    # Define the subscription where you want to register your machine as Arc Machine.
-    $subscriptionId = 'YourSubscriptionID'
-
-    # Define the resource group where you want to register your machine as Arc Machine.
-    $resourceGroup = 'YourResourceGroupName'
-
-    # Define the region to use to register your machine as Arc Machine.
-    # Do not use spaces or capital letters when defining region.
-    $region = 'japaneast'
-
-    # Invoke the registration.
-    $params = @{
-        TenantID       = $tenantId
-        SubscriptionID = $subscriptionId
-        ResourceGroup  = $resourceGroup
-        Region         = $region
-        Cloud          = 'AzureCloud'
-    }
-    Invoke-AzStackHciArcInitialization @params
-    ```
-
-12. Exit the PowerShell session.
-
-    ```powershell
-    Exit-PSSession
-    ```
-
-13. Repeat the above steps for all machines.
+12. Repeat the above steps for all machines.
 
     > **Tip:** You can register multiple machines at the same time.
 

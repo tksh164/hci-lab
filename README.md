@@ -33,8 +33,8 @@ The Azure Local Lab helps build your own lab environment for Azure Local and Win
 ## 📄 Documents
 
 - [Lab tour](./docs/hci-lab-tour.md): Explains about the configuration of the HCI Lab environment.
-- [Tutorial: Deploy Azure Local with Configurator App using Azure Local Lab](./docs/tutorial-deploy-azloc-with-config-app.md): Step by step to deploy the Azure Local with App Configurator App using Auzre Local Lab.
-- [Tutorial: Deploy Azure Local with PowerShell using Azure Local Lab](./docs/tutorial-deploy-azloc-with-powershell.md): Step by step to deploy the Azure Local with PowerShell using Auzre Local Lab.
+- [Tutorial: Deploy Azure Local with Configurator App using Azure Local Lab](./docs/tutorial-deploy-azloc-using-config-app.md): Step by step to deploy the Azure Local with App Configurator App using Auzre Local Lab.
+- [Tutorial: Deploy Azure Local with PowerShell using Azure Local Lab](./docs/tutorial-deploy-azloc-using-powershell.md): Step by step to deploy the Azure Local with PowerShell using Auzre Local Lab.
 - [Tutorial: Deploy AKS on Windows Server 2022 using HCI Lab](./docs/tutorial-deploy-aks-on-ws2022.md): Step by step to deploy the AKS on Windows Server 2022 using HCI Lab.
 - [Frequently asked questions](./docs/hci-lab-tour.md#frequently-asked-questions): Frequently asked questions on the HCI Lab.
 
